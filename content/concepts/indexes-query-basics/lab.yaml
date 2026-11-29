@@ -59,6 +59,7 @@ targets:
     feedback_fail: "Terlalu banyak permintaan gagal."
     feedback_pass: "Hampir semua permintaan berhasil."
 
+# pool-tetap is vacuous on purpose: `pool` is not in allowed_edits, so the rule only backs the goal sentence.
 structural_rules:
   - id: pool-tetap
     predicate: param-unchanged
@@ -67,9 +68,9 @@ structural_rules:
     feedback_pass: "Jumlah koneksi database tidak diubah."
 
 hints:
-  - {tier: 1, text: "Bandingkan grafik latency dan grafik beban database: bacaan lambat, dan tulisan ikut terasa berat."}
+  - {tier: 1, text: "Bandingkan grafik latency dan grafik beban database: bacaan lambat, dan perhatikan juga apa yang terjadi pada tulisan."}
   - {tier: 2, text: "Perhatikan apa yang dilakukan database setiap ada bacaan, dan apa yang dilakukannya setiap ada tulisan baru."}
-  - {tier: 3, text: "Tanpa index, tiap bacaan memeriksa seluruh tabel. Tiap index tambahan harus diperbarui pada setiap tulisan, padahal hanya satu yang dipakai query lambat."}
+  - {tier: 3, text: "Tanpa index, tiap bacaan memeriksa seluruh tabel. Tiap index tambahan harus diperbarui pada setiap tulisan, padahal tidak semuanya dipakai query lambat."}
 
 reference_solution:
   - {node: db, param: index_count, value: 1}

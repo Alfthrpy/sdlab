@@ -30,7 +30,7 @@ concept: indexes-query-basics
 
 **Keyakinan keliru:** Index dua kolom (customer_id, status) sama saja dengan (status, customer_id). Selama kedua kolom ada di index, query pada kolom mana pun akan terbantu.
 
-**Kenapa keliru:** Index multi-kolom diurutkan menurut kolom pertama, lalu kolom kedua di dalam nilai yang sama, seperti buku telepon menurut nama belakang lalu nama depan. Syarat pada kolom yang lebih belakang saja tidak bisa memakai pohon index, sehingga database melakukan full scan.[^use-the-index-luke] Index pada (col1, col2, col3) bisa melayani col1, col1 dan col2, atau ketiganya.[^mysql-84-optimization-indexes]
+**Kenapa keliru:** Index multi-kolom diurutkan menurut kolom pertama, lalu kolom kedua di dalam nilai yang sama.[^use-the-index-luke] Syarat pada kolom yang lebih belakang saja umumnya tidak bisa memakai pohon index, sehingga database melakukan full scan.[^use-the-index-luke] Index pada (col1, col2, col3) bisa melayani col1, col1 dan col2, atau ketiganya.[^mysql-84-optimization-indexes]
 
 ## index-scan-means-fast
 

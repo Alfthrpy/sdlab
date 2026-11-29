@@ -32,7 +32,7 @@ questions:
     type: mcq
     difficulty: 2
     objective: 1
-    prompt: "Sebelum index dibuat, EXPLAIN menampilkan `Seq Scan ... (cost=0.00..1693.00 ...)`. Sesudahnya, `Index Scan ... (cost=0.43..8.45 ...)`. Apa yang bisa kamu simpulkan dari dua angka itu saja?"
+    prompt: "Sebelum index dibuat, EXPLAIN menampilkan `Seq Scan ... (cost=0.00..1693.00 ...)`. Sesudahnya, `Index Scan ... (cost=0.43..8.45 ...)`. (angka contoh). Apa yang bisa kamu simpulkan dari dua angka itu saja?"
     options:
       - "Waktu query turun dari sekitar 1693 ms menjadi sekitar 8 ms, sesuai angka cost"
       - "Planner memperkirakan rencana baru jauh lebih murah, tetapi waktu nyata belum terlihat di sini"
@@ -62,7 +62,7 @@ questions:
     type: multi
     difficulty: 3
     objective: 2
-    prompt: "Sebuah tabel hanya punya satu index multi-kolom pada (customer_id, status). Query mana yang bisa memakai index itu untuk mencari barisnya? Pilih semua yang benar."
+    prompt: "Sebuah tabel hanya punya satu index multi-kolom pada (customer_id, status). Query mana yang bisa memakai index itu untuk mencari barisnya secara efisien? Pilih semua yang benar."
     options:
       - "WHERE customer_id = 42"
       - "WHERE status = 'paid'"
@@ -77,14 +77,14 @@ questions:
     type: mcq
     difficulty: 3
     objective: 2
-    prompt: "Dua query lambat di tabel `orders` sering berjalan: `WHERE customer_id = ?` dan `WHERE customer_id = ? AND status = ?`. Tabel ini juga menerima banyak INSERT. Rancangan index mana yang paling masuk akal?"
+    prompt: "Tabel `orders` menerima banyak INSERT. Satu `customer_id` bisa punya puluhan ribu pesanan, tetapi hanya sekitar dua puluh yang berstatus 'open'. Dua query lambat sering berjalan: `WHERE customer_id = ?` dan `WHERE customer_id = ? AND status = 'open'`. Rancangan index mana yang paling masuk akal?"
     options:
       - "Dua index terpisah, satu pada customer_id dan satu pada status, supaya tiap kolom punya index sendiri"
       - "Satu index (status, customer_id), karena kolom dengan nilai paling sedikit sebaiknya di depan"
-      - "Satu index pada customer_id saja, karena query kedua tidak bisa memakai index apa pun"
+      - "Satu index pada customer_id saja, karena query kedua cukup terbantu olehnya"
       - "Satu index (customer_id, status), karena melayani kedua query dengan satu index saja"
     answer: 3
-    explanation: "Satu index dengan urutan kolom yang tepat melayani kedua query dan menambah biaya tulis sekecil mungkin. Index (status, customer_id) tidak bisa melayani query pertama karena syaratnya tidak dimulai dari kolom paling kiri."
+    explanation: "Index (customer_id, status) melayani query pertama lewat kolom kiri, dan query kedua menyempitkan puluhan ribu baris menjadi sekitar dua puluh. Index customer_id saja membiarkan query kedua membaca puluhan ribu baris, dan index (status, customer_id) tidak bisa melayani query pertama karena syaratnya tidak dimulai dari kolom paling kiri."
     sources: [use-the-index-luke, mysql-84-optimization-indexes]
     targets_misconception: column-order-irrelevant
 
@@ -118,15 +118,15 @@ questions:
 
   - id: indexes-query-basics-q09
     type: mcq
-    difficulty: 3
+    difficulty: 2
     objective: 3
-    prompt: "Tabel `orders` punya index pada id (primary key), customer_id, status, dan created_at. Sebuah job menjalankan `UPDATE orders SET status = 'shipped' WHERE id = ?` untuk ribuan pesanan. Entri index mana yang ikut dipindahkan oleh update itu?"
+    prompt: "Kolom `status` pada tabel `orders` punya index. Sebuah job mengubah `status` ribuan pesanan per menit, dan tidak ada query SELECT yang memfilter `status`. Apa dampak index itu pada job tersebut, dan apa langkah yang masuk akal?"
     options:
-      - "Keempat index, karena database memperbarui semua index yang ada pada setiap UPDATE"
-      - "Hanya primary key, karena kolom id dipakai di WHERE untuk menemukan baris yang diubah"
-      - "Index customer_id dan status, karena keduanya kolom yang sering difilter"
-      - "Hanya index status, karena hanya index yang memuat kolom berubah yang diperbarui"
-    answer: 3
-    explanation: "UPDATE menghapus entri lama dan menambah entri baru hanya di index yang memuat kolom yang diubah, yaitu status. Primary key dipakai untuk mencari baris, bukan diubah, jadi pilihan kedua keliru."
-    sources: [use-the-index-luke]
+      - "Tidak ada dampak, karena index hanya dipakai oleh SELECT"
+      - "Index membuat UPDATE lebih cepat, karena database langsung menemukan barisnya"
+      - "Tiap perubahan status ikut memperbarui index itu, jadi pertimbangkan menghapusnya"
+      - "Hanya INSERT yang terpengaruh index, jadi job UPDATE aman"
+    answer: 2
+    explanation: "UPDATE yang mengubah kolom ber-index ikut memperbarui index itu. Index yang tidak membantu query mana pun hanya menambah biaya tulis, sehingga layak dihapus. Anggapan bahwa index hanya memengaruhi pembacaan (pilihan pertama dan keempat) mengabaikan biaya ini."
+    sources: [use-the-index-luke, mysql-84-optimization-indexes]
     targets_misconception: index-reads-only
