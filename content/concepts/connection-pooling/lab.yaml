@@ -1,0 +1,89 @@
+# Lab spec for connection-pooling. Format: docs/conventions/content-schema.md section 5.
+# Learner-facing text is Indonesian; keys and ids are English. The numbers are simulation inputs.
+# Practices objective 2 (size a pool from load and the database's healthy limit) and the symptom side of
+# objective 3 (starved pool: latency and errors rise while the database itself is not busy).
+# Objective 1 (the cost of opening a connection per request) is not modelled here.
+# The simulator catalog is not vendored yet, so the db parameters `pool` and `cores` and the way latency
+# degrades when the pool is far above the core count are provisional: the lab is marked illustrative until
+# the catalog defines them.
+id: connection-pooling-lab
+concept: connection-pooling
+contract_version: "0.1.0"           # the simulator contract is 1.0.0 only after it is frozen
+mode: tune
+difficulty: 2
+duration_min: 15
+illustrative: true
+illustrative_note: "Katalog simulator belum mendefinisikan pool koneksi dan jumlah core database. Lab ini mengasumsikan parameter pool membatasi koneksi ke database, dan latency naik lagi bila koneksi aktif jauh melebihi jumlah core. Angka dan bentuk kurvanya ilustrasi, bukan ukuran database nyata."
+title: "Koneksi database untuk toko saat jam ramai"
+goal: >
+  Saat jam ramai, latency p99 halaman toko melonjak dan sebagian permintaan gagal karena timeout,
+  sementara utilisasi database rendah. Turunkan latency p99 ke bawah 250 ms dan jaga error di bawah 1%
+  tanpa menambah instance aplikasi.
+
+topology:
+  nodes:
+    - {id: users, type: client, params: {timeout_ms: 2000, retries: 0}}
+    - {id: app, type: api-server, params: {instances: 3, threads: 16, service_ms: 5}}
+    - {id: db, type: db, params: {pool: 2, read_ms: 40, write_ms: 60, cores: 4}}
+  edges: [[users, app], [app, db]]
+
+traffic:
+  read_share: 0.8
+  schedule: [{at_s: 0, rate: 40}, {at_s: 120, rate: 100}]
+
+allowed_edits:
+  - {node: db, param: pool, min: 1, max: 100}
+
+targets:
+  - id: latency-p99-toko
+    metric: latency_ms
+    window: {from_s: 180, to_s: 600}
+    aggregate: p99
+    op: "<="
+    value: 250
+    feedback_fail: "Latency p99 masih di atas 250 ms: permintaan masih menghabiskan waktu menunggu atau berebut."
+    feedback_pass: "Latency p99 sudah di bawah 250 ms."
+  - id: tetap-sukses                # pairs the latency target with an error target (rule C12)
+    metric: error_rate
+    window: {from_s: 180, to_s: 600}
+    aggregate: mean
+    op: "<="
+    value: 0.01
+    feedback_fail: "Masih ada permintaan yang gagal lebih dari 1%."
+    feedback_pass: "Hampir semua permintaan berhasil."
+
+# instances-tetap is vacuous on purpose: `instances` is not in allowed_edits, so the rule only backs the goal sentence.
+structural_rules:
+  - id: instances-tetap
+    predicate: param-unchanged
+    args: {node: app, param: instances}
+    feedback_fail: "Jumlah instance aplikasi tidak boleh diubah; cari cara lain."
+    feedback_pass: "Jumlah instance aplikasi tidak diubah."
+
+hints:
+  - {tier: 1, text: "Bandingkan grafik latency dengan utilisasi database: permintaan lambat dan gagal padahal database sendiri belum sibuk."}
+  - {tier: 2, text: "Perhatikan berapa permintaan yang bisa dikerjakan database pada saat yang sama, dan di mana permintaan lain menunggu."}
+  - {tier: 3, text: "Setiap permintaan butuh satu koneksi selama dikerjakan, jadi hitung berapa koneksi terpakai bersamaan dari laju dan lama query. Ingat juga bahwa database hanya punya sedikit core, jadi koneksi aktif yang sehat ada batasnya."}
+
+reference_solution:
+  - {node: db, param: pool, value: 8}
+
+wrong_answers:
+  - edits: [{node: db, param: pool, value: 2}]
+    reason: "Dua koneksi hanya melayani sebagian kecil laju puncak, jadi antrean tumbuh, latency naik, dan permintaan habis waktu."
+  - edits: [{node: db, param: pool, value: 4}]
+    reason: "Empat koneksi masih sedikit di bawah kebutuhan rata-rata saat puncak, jadi antrean tetap tumbuh dan latency p99 masih tinggi."
+  - edits: [{node: db, param: pool, value: 100}]
+    brute_force: true
+    reason: "Seratus koneksi jauh melewati jumlah core, sehingga banyak query berjalan bersamaan dan berebut CPU, dan latency naik lagi."
+
+debrief: >
+  Pool yang terlalu kecil membuat permintaan antre di aplikasi, jadi latency dan error naik padahal
+  database sendiri belum sibuk. Ukuran awalnya datang dari dua hitungan: kebutuhan (laju dikali lama
+  koneksi dipegang, sekitar 4 koneksi saat puncak) dan batas sehat database (sekitar dua kali jumlah core).
+  Pool di antara keduanya cukup untuk beban, dan kelebihan permintaan antre dengan sehat.
+  Pool yang jauh lebih besar tidak membantu, malah membuat query berebut core yang sama.
+  Di sistem nyata, angka itu titik awal: ukur dengan uji beban, dan pastikan jumlah semua pool dari semua
+  proses tetap di bawah batas koneksi server.
+
+sources: [pg-wiki-number-of-connections, hikaricp-about-pool-sizing, brooker-telling-stories-littles-law, pg-docs-connections]
