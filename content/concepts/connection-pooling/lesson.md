@@ -38,9 +38,9 @@ Kebutuhan 3,5 ada di bawah batas 9, jadi pool untuk seluruh toko yang masuk akal
 
 ## Tahap 3: banyak proses dan batas server
 
-Toko menjalankan 3 proses aplikasi, dan pool biasanya milik satu proses.[^brandur-postgres-connections-2018] Angka tadi berlaku untuk seluruh toko, jadi bagi tiga: pool 3 koneksi per proses, total 9.
+Toko menjalankan 3 proses aplikasi, dan pool biasanya milik satu proses.[^brandur-postgres-connections-2018] Angka tadi berlaku untuk seluruh toko, jadi ambil batas atasnya, 9, lalu bagi tiga: pool 3 koneksi per proses.
 
-Server juga punya batas. PostgreSQL membatasi koneksi lewat `max_connections`, umumnya 100, dan secara bawaan 3 di antaranya dicadangkan untuk admin database.[^pg-docs-connections] Tersisa 97 slot, jadi total 9 aman. Hitung juga saat deploy: proses baru bisa menyala sebelum yang lama berhenti,[^brandur-postgres-connections-2018] jadi totalnya bisa sementara menjadi 18, masih jauh di bawah 97.
+Server juga punya batas. PostgreSQL membatasi koneksi lewat `max_connections`, umumnya 100, dan secara bawaan 3 di antaranya dicadangkan untuk admin database.[^pg-docs-connections] Tersisa 97 slot, jadi total 9 aman. Hitung juga saat deploy: proses baru bisa menyala sebelum yang lama berhenti,[^brandur-postgres-connections-2018] jadi 3 proses lama dan 3 proses baru bisa hidup bersamaan, dengan total sementara 6 × 3 = 18, masih jauh di bawah 97.
 
 Terakhir, ukur. Ubah ukuran pool sedikit demi sedikit dalam uji beban, lalu lihat apakah latency dan error membaik.[^pg-wiki-number-of-connections]
 
