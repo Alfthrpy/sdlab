@@ -42,7 +42,7 @@ concepts:
       - Bisa memilih kolom yang layak diberi index untuk sebuah query yang lambat
       - Bisa menjelaskan biaya index pada operasi tulis
     sources: [pg-docs-indexes-intro, pg-docs-using-explain, use-the-index-luke, mysql-84-optimization-indexes]
-    status: planned
+    status: review
     formats: [lesson, quiz, lab]
 
   - id: connection-pooling

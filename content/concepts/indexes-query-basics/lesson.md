@@ -6,7 +6,7 @@ sources:
   - pg-docs-using-explain
   - {id: use-the-index-luke, loc: "Ch. 1 Anatomy of an Index; Ch. 2 The Where Clause; Ch. 8 Modifying Data"}
   - mysql-84-optimization-indexes
-status: draft
+status: review
 ---
 
 Index membuat database menemukan baris tanpa membaca seluruh tabel, tetapi setiap index membuat tulisan lebih mahal. Jadi beri index hanya pada kolom yang dipakai query lambatmu.
@@ -53,7 +53,7 @@ Beri index pada kolom yang diuji oleh WHERE di query yang lambat.[^mysql-84-opti
 
 Kolom yang *selektif*, yaitu menyisakan sedikit baris, paling berguna.[^mysql-84-optimization-indexes] `customer_id` menyisakan 30 dari 2.000.000 baris. Kolom `status` dengan tiga nilai yang tersebar merata menyisakan sekitar sepertiga tabel, jadi sendirian ia jarang layak diberi index.
 
-Bagaimana kalau satu `customer_id` punya puluhan ribu pesanan, tetapi hanya sedikit yang berstatus `open`? Query yang memfilter keduanya butuh satu *index multi-kolom* pada `(customer_id, status)`, dan satu index itu menggantikan dua index terpisah. Index ini terurut menurut kolom pertama, lalu kolom kedua di dalam nilai yang sama.[^use-the-index-luke] Ia hanya terpakai mulai dari kolom paling kiri.[^mysql-84-optimization-indexes] Query yang hanya memfilter `customer_id` tetap bisa memakainya, tetapi query yang hanya memfilter `status` umumnya jatuh ke full scan.[^use-the-index-luke]
+Bagaimana kalau satu `customer_id` punya puluhan ribu pesanan, tetapi hanya sedikit yang berstatus `open`? Query yang memfilter keduanya butuh satu *index multi-kolom* pada `(customer_id, status)`. Index ini terurut menurut kolom pertama, lalu kolom kedua di dalam nilai yang sama.[^use-the-index-luke] Ia hanya terpakai mulai dari kolom paling kiri.[^mysql-84-optimization-indexes] Query yang hanya memfilter `customer_id` tetap bisa memakainya, tetapi query yang hanya memfilter `status` umumnya jatuh ke full scan.[^use-the-index-luke]
 
 ## Tahap 3: harga di sisi tulis
 
