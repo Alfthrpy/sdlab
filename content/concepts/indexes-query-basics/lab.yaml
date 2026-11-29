@@ -1,0 +1,91 @@
+# Lab spec for indexes-query-basics. Format: docs/conventions/content-schema.md section 5.
+# Learner-facing text is Indonesian; keys and ids are English. The numbers are simulation inputs.
+# Practices objectives 2 and 3 (an index for the slow query, and the write cost of extra indexes).
+# Objective 1 (reading EXPLAIN output) needs a plan viewer that the simulator does not provide.
+# The simulator catalog is not vendored yet, so the db parameter `index_count` and the latency metric id
+# are provisional: the lab is marked illustrative until the catalog defines them.
+id: indexes-query-basics-lab
+concept: indexes-query-basics
+contract_version: "0.1.0"           # the simulator contract is 1.0.0 only after it is frozen
+mode: tune
+difficulty: 2
+duration_min: 15
+illustrative: true
+illustrative_note: "Simulator belum memodelkan kolom atau jenis index. Parameter jumlah index di lab ini menyederhanakan keadaan: index pertama dianggap dipasang pada kolom yang dipakai query lambat, dan index berikutnya hanya menambah biaya tulis. Angka dan bentuk kurvanya ilustrasi, bukan ukuran database nyata."
+title: "Index untuk halaman pesanan"
+goal: >
+  Halaman pesanan di toko online ini lambat sejak tabel pesanan membesar, sementara pesanan baru
+  terus masuk. Turunkan latency p99 ke bawah 300 ms dan jaga beban database di bawah 70%
+  tanpa mengubah jumlah koneksi database.
+
+topology:
+  nodes:
+    - {id: users, type: client, params: {timeout_ms: 2000, retries: 0}}
+    - {id: app, type: api-server, params: {instances: 2, threads: 16, service_ms: 5}}
+    - {id: db, type: db, params: {pool: 4, read_ms: 20, write_ms: 30, index_count: 0}}
+  edges: [[users, app], [app, db]]
+
+traffic:
+  read_share: 0.7
+  schedule: [{at_s: 0, rate: 50}, {at_s: 120, rate: 90}]
+
+allowed_edits:
+  - {node: db, param: index_count, min: 0, max: 6}
+
+targets:
+  - id: latency-halaman-pesanan
+    metric: latency_ms
+    window: {from_s: 180, to_s: 600}
+    aggregate: p99
+    op: "<="
+    value: 300
+    feedback_fail: "Latency p99 masih di atas 300 ms: sebagian query masih terlalu lama."
+    feedback_pass: "Latency p99 sudah di bawah 300 ms."
+  - id: db-tidak-jenuh
+    metric: utilization
+    node: db
+    window: {from_s: 180, to_s: 600}
+    aggregate: mean
+    op: "<="
+    value: 0.7
+    feedback_fail: "Database masih terlalu sibuk di atas 70% saat jam ramai."
+    feedback_pass: "Beban database terkendali."
+  - id: tetap-sukses                # pairs the latency target with an error target (rule C12)
+    metric: error_rate
+    window: {from_s: 180, to_s: 600}
+    aggregate: mean
+    op: "<="
+    value: 0.01
+    feedback_fail: "Terlalu banyak permintaan gagal."
+    feedback_pass: "Hampir semua permintaan berhasil."
+
+structural_rules:
+  - id: pool-tetap
+    predicate: param-unchanged
+    args: {node: db, param: pool}
+    feedback_fail: "Jumlah koneksi database tidak boleh diubah; cari cara lain."
+    feedback_pass: "Jumlah koneksi database tidak diubah."
+
+hints:
+  - {tier: 1, text: "Bandingkan grafik latency dan grafik beban database: bacaan lambat, dan tulisan ikut terasa berat."}
+  - {tier: 2, text: "Perhatikan apa yang dilakukan database setiap ada bacaan, dan apa yang dilakukannya setiap ada tulisan baru."}
+  - {tier: 3, text: "Tanpa index, tiap bacaan memeriksa seluruh tabel. Tiap index tambahan harus diperbarui pada setiap tulisan, padahal hanya satu yang dipakai query lambat."}
+
+reference_solution:
+  - {node: db, param: index_count, value: 1}
+
+wrong_answers:
+  - edits: [{node: db, param: index_count, value: 0}]
+    reason: "Tanpa index, bacaan masih memeriksa seluruh tabel, jadi latency p99 tetap tinggi."
+  - edits: [{node: db, param: index_count, value: 6}]
+    brute_force: true
+    reason: "Enam index memperlambat setiap tulisan dan membuat database jenuh, padahal hanya satu index yang membantu query lambat."
+
+debrief: >
+  Index pada kolom yang dipakai query lambat membuat bacaan tidak lagi memeriksa seluruh tabel.
+  Index tambahan tidak membantu query itu, tetapi tetap harus diperbarui pada setiap INSERT, UPDATE,
+  dan DELETE. Karena itu jumlah index terbaik bukan yang terbanyak: tambah index untuk query yang
+  terbukti lambat, lalu ukur lagi. Di database nyata, pilihan kolom dan urutannya memakai EXPLAIN,
+  tidak hanya jumlah index.
+
+sources: [pg-docs-indexes-intro, use-the-index-luke, mysql-84-optimization-indexes]

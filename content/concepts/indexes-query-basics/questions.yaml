@@ -1,0 +1,132 @@
+questions:
+  - id: indexes-query-basics-q01
+    type: mcq
+    difficulty: 1
+    objective: 1
+    prompt: "EXPLAIN untuk `SELECT * FROM users WHERE email = 'a@x.id'` menampilkan `Seq Scan on users` dengan baris `Filter: (email = 'a@x.id')`. Apa arti rencana itu?"
+    options:
+      - "Database memakai index pada email, lalu Filter menyaring hasilnya sekali lagi"
+      - "Database sedang membangun index pada email sambil menjalankan query itu"
+      - "Database membaca baris users satu per satu dan memeriksa email pada tiap baris"
+      - "Database membaca tabel sekali, lalu menyimpan hasilnya untuk query email berikutnya"
+    answer: 2
+    explanation: "Seq Scan berarti full scan: setiap baris diperiksa terhadap kondisi di Filter. Index Scan adalah tanda index terpakai, jadi pilihan pertama keliru."
+    sources: [pg-docs-using-explain]
+
+  - id: indexes-query-basics-q02
+    type: mcq
+    difficulty: 2
+    objective: 1
+    prompt: "Tabel `settings` hanya berisi 12 baris dan punya index pada kolom `name`. EXPLAIN untuk `WHERE name = 'theme'` tetap menampilkan Seq Scan. Apa kesimpulan yang paling tepat?"
+    options:
+      - "Rencana itu wajar, sebab pada tabel sekecil itu full scan bisa lebih murah dari index"
+      - "Index-nya rusak atau belum selesai dibangun, sehingga perlu dibuat ulang agar mau dipakai"
+      - "Index tidak terpakai karena kolom name bertipe teks, sehingga tipenya perlu diubah"
+      - "Rencana itu salah, sebab database harus memakai setiap index yang tersedia"
+    answer: 0
+    explanation: "Database memilih per query antara full scan dan index, dan pada tabel yang sangat kecil full scan bisa menang. Menganggap index pasti dipakai (pilihan terakhir) membuatmu mengejar masalah yang tidak ada."
+    sources: [pg-docs-using-explain, pg-docs-indexes-intro]
+    targets_misconception: index-always-used
+
+  - id: indexes-query-basics-q03
+    type: mcq
+    difficulty: 2
+    objective: 1
+    prompt: "Sebelum index dibuat, EXPLAIN menampilkan `Seq Scan ... (cost=0.00..1693.00 ...)`. Sesudahnya, `Index Scan ... (cost=0.43..8.45 ...)`. Apa yang bisa kamu simpulkan dari dua angka itu saja?"
+    options:
+      - "Waktu query turun dari sekitar 1693 ms menjadi sekitar 8 ms, sesuai angka cost"
+      - "Planner memperkirakan rencana baru jauh lebih murah, tetapi waktu nyata belum terlihat di sini"
+      - "Beban database turun sekitar 99,5%, karena cost menghitung semua query di tabel itu"
+      - "Rencana baru belum tentu lebih murah, karena cost kedua rencana memakai satuan yang berbeda satu sama lain"
+    answer: 1
+    explanation: "Cost memakai satuan sembarang milik planner dan membandingkan dua rencana di database yang sama. Waktu nyata baru terlihat dengan EXPLAIN ANALYZE, jadi membaca cost sebagai milidetik (pilihan pertama) keliru."
+    sources: [pg-docs-using-explain]
+    targets_misconception: cost-is-milliseconds
+
+  - id: indexes-query-basics-q04
+    type: mcq
+    difficulty: 2
+    objective: 2
+    prompt: "Tabel `users` berisi 1.000.000 baris, dan query lambatnya `WHERE email = ?`. Setiap pengguna punya email berbeda. Kolom `is_active` hanya bernilai true atau false. Index mana yang paling layak ditambahkan lebih dulu?"
+    options:
+      - "Index pada is_active, karena kolom itu tampil di hampir semua query pengguna"
+      - "Index pada setiap kolom users, karena query berikutnya juga akan membutuhkan kolom-kolom itu"
+      - "Index pada email, karena kolom itu menyisakan paling sedikit baris per pencarian"
+      - "Belum perlu index apa pun, karena satu juta baris masih cepat dibaca penuh"
+    answer: 2
+    explanation: "Kolom yang dites oleh WHERE dan menyisakan sedikit baris paling berguna. Index pada kolom dua nilai menyisakan banyak baris, dan index pada semua kolom menambah biaya tulis tanpa dipakai."
+    sources: [mysql-84-optimization-indexes, use-the-index-luke]
+    targets_misconception: index-every-column
+
+  - id: indexes-query-basics-q05
+    type: multi
+    difficulty: 3
+    objective: 2
+    prompt: "Sebuah tabel hanya punya satu index multi-kolom pada (customer_id, status). Query mana yang bisa memakai index itu untuk mencari barisnya? Pilih semua yang benar."
+    options:
+      - "WHERE customer_id = 42"
+      - "WHERE status = 'paid'"
+      - "WHERE customer_id = 42 AND status = 'paid'"
+      - "WHERE status = 'paid' AND created_at > '2026-01-01'"
+    answer: [0, 2]
+    explanation: "Index multi-kolom hanya terpakai mulai dari kolom paling kiri, yaitu customer_id. Query yang syaratnya dimulai dari status tidak bisa memakai pohon index dan jatuh ke full scan."
+    sources: [use-the-index-luke, mysql-84-optimization-indexes]
+    targets_misconception: column-order-irrelevant
+
+  - id: indexes-query-basics-q06
+    type: mcq
+    difficulty: 3
+    objective: 2
+    prompt: "Dua query lambat di tabel `orders` sering berjalan: `WHERE customer_id = ?` dan `WHERE customer_id = ? AND status = ?`. Tabel ini juga menerima banyak INSERT. Rancangan index mana yang paling masuk akal?"
+    options:
+      - "Dua index terpisah, satu pada customer_id dan satu pada status, supaya tiap kolom punya index sendiri"
+      - "Satu index (status, customer_id), karena kolom dengan nilai paling sedikit sebaiknya di depan"
+      - "Satu index pada customer_id saja, karena query kedua tidak bisa memakai index apa pun"
+      - "Satu index (customer_id, status), karena melayani kedua query dengan satu index saja"
+    answer: 3
+    explanation: "Satu index dengan urutan kolom yang tepat melayani kedua query dan menambah biaya tulis sekecil mungkin. Index (status, customer_id) tidak bisa melayani query pertama karena syaratnya tidak dimulai dari kolom paling kiri."
+    sources: [use-the-index-luke, mysql-84-optimization-indexes]
+    targets_misconception: column-order-irrelevant
+
+  - id: indexes-query-basics-q07
+    type: mcq
+    difficulty: 2
+    objective: 3
+    prompt: "Tabel `event_log` menerima ribuan INSERT per detik dan hampir tidak pernah dibaca. Tabel itu punya delapan index yang dibuat untuk jaga-jaga. Apa yang terjadi pada sisi tulisnya, dan apa langkah yang masuk akal?"
+    options:
+      - "Index tidak memengaruhi INSERT karena hanya dipakai saat SELECT, jadi delapan index aman"
+      - "Tiap INSERT memperbarui kedelapan index, jadi hapus index yang tidak dipakai query"
+      - "Tiap INSERT hanya memperbarui satu index yang dipilih database, jadi biayanya tetap kecil"
+      - "Tiap INSERT melambat, jadi tambah index kesembilan pada kolom waktu agar tulisan lebih cepat"
+    answer: 1
+    explanation: "Setiap index harus diperbarui pada setiap INSERT, jadi delapan index berarti sembilan tempat penulisan dengan tabelnya. Mengira index hanya berpengaruh pada SELECT (pilihan pertama) mengabaikan biaya ini."
+    sources: [mysql-84-optimization-indexes, use-the-index-luke, pg-docs-indexes-intro]
+    targets_misconception: index-reads-only
+
+  - id: indexes-query-basics-q08
+    type: estimate
+    difficulty: 2
+    objective: 3
+    prompt: "Tabel `orders` punya index pada primary key (dibuat otomatis) dan tiga index lain. Kamu meng-INSERT 1.000 pesanan baru. Berapa total entri yang harus ditulis ke semua index, tidak termasuk baris tabelnya?"
+    unit: "entri index"
+    answer:
+      min: 3900
+      max: 4100
+    explanation: "Tiap pesanan menambah satu entri di setiap index: 4 index kali 1.000 pesanan menjadi 4.000. Kalau kamu lupa index primary key, hasilnya 3.000, dan kalau hanya menghitung baris tabel, hasilnya 1.000."
+    sources: [use-the-index-luke]
+    targets_misconception: index-reads-only
+
+  - id: indexes-query-basics-q09
+    type: mcq
+    difficulty: 3
+    objective: 3
+    prompt: "Tabel `orders` punya index pada id (primary key), customer_id, status, dan created_at. Sebuah job menjalankan `UPDATE orders SET status = 'shipped' WHERE id = ?` untuk ribuan pesanan. Entri index mana yang ikut dipindahkan oleh update itu?"
+    options:
+      - "Keempat index, karena database memperbarui semua index yang ada pada setiap UPDATE"
+      - "Hanya primary key, karena kolom id dipakai di WHERE untuk menemukan baris yang diubah"
+      - "Index customer_id dan status, karena keduanya kolom yang sering difilter"
+      - "Hanya index status, karena hanya index yang memuat kolom berubah yang diperbarui"
+    answer: 3
+    explanation: "UPDATE menghapus entri lama dan menambah entri baru hanya di index yang memuat kolom yang diubah, yaitu status. Primary key dipakai untuk mencari baris, bukan diubah, jadi pilihan kedua keliru."
+    sources: [use-the-index-luke]
+    targets_misconception: index-reads-only
