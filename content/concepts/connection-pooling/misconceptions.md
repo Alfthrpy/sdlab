@@ -12,7 +12,7 @@ concept: connection-pooling
 
 **Keyakinan keliru:** Makin besar pool, makin banyak query yang berjalan sekaligus, jadi makin cepat. Pool 200 pasti lebih baik daripada pool 10.
 
-**Kenapa keliru:** Database punya sumber daya terbatas. Menambah koneksi menaikkan throughput sampai sumber daya itu jenuh, lalu throughput turun karena koneksi saling berebut.[^pg-wiki-number-of-connections] Satu core hanya menjalankan satu thread pada satu waktu, jadi thread di atas jumlah core menambah biaya pergantian konteks tanpa menambah throughput.[^hikaricp-about-pool-sizing]
+**Kenapa keliru:** Database punya sumber daya terbatas. Menambah koneksi menaikkan throughput sampai sumber daya itu jenuh, lalu throughput turun karena koneksi saling berebut.[^pg-wiki-number-of-connections] Satu core hanya menjalankan satu thread pada satu waktu. Pool sedikit di atas jumlah core masih berguna selama query menunggu disk dan CPU menganggur. Di luar titik itu, koneksi tambahan hanya menambah biaya pergantian konteks tanpa menambah throughput.[^hikaricp-about-pool-sizing]
 
 ## pool-size-equals-users
 
@@ -24,7 +24,7 @@ concept: connection-pooling
 
 **Keyakinan keliru:** Kalau request menunggu koneksi dari pool, solusinya selalu menaikkan ukuran pool.
 
-**Kenapa keliru:** Antrean yang terus tumbuh punya dua kemungkinan penyebab: pool terlalu kecil untuk laju request, atau server terlalu lambat melayani sehingga koneksi lama kembali.[^pgbouncer-usage] Kalau koneksi dipegang lama karena query lambat, menambah pool memindahkan antrean ke database yang sudah kewalahan. Ukur dulu berapa lama koneksi dipegang.[^hikaricp-wiki-dropwizard-metrics]
+**Kenapa keliru:** Antrean yang terus tumbuh punya dua kemungkinan penyebab: pool terlalu kecil untuk laju request, atau server terlalu lambat melayani sehingga koneksi lama kembali.[^pgbouncer-usage] Kalau koneksi dipegang lama karena query lambat, menambah pool tidak menyelesaikan penyebabnya dan bisa memperberat database yang sudah kewalahan. Ukur dulu berapa lama koneksi dipegang.[^hikaricp-wiki-dropwizard-metrics]
 
 ## one-pool-one-limit
 

@@ -13,7 +13,7 @@ mode: tune
 difficulty: 2
 duration_min: 15
 illustrative: true
-illustrative_note: "Katalog simulator belum mendefinisikan pool koneksi dan jumlah core database. Lab ini mengasumsikan parameter pool membatasi koneksi ke database, dan latency naik lagi bila koneksi aktif jauh melebihi jumlah core. Angka dan bentuk kurvanya ilustrasi, bukan ukuran database nyata."
+illustrative_note: "Katalog simulator belum mendefinisikan pool koneksi dan jumlah core database. Lab ini mengasumsikan parameter pool adalah total koneksi ke database dari seluruh 3 instance aplikasi, bukan per instance, dan latency naik lagi bila koneksi aktif jauh melebihi jumlah core. Lab hanya memodelkan core, tanpa parameter disk. Angka dan bentuk kurvanya ilustrasi, bukan ukuran database nyata."
 title: "Koneksi database untuk toko saat jam ramai"
 goal: >
   Saat jam ramai, latency p99 halaman toko melonjak dan sebagian permintaan gagal karena timeout,
@@ -72,7 +72,7 @@ wrong_answers:
   - edits: [{node: db, param: pool, value: 2}]
     reason: "Dua koneksi hanya melayani sebagian kecil laju puncak, jadi antrean tumbuh, latency naik, dan permintaan habis waktu."
   - edits: [{node: db, param: pool, value: 4}]
-    reason: "Empat koneksi masih sedikit di bawah kebutuhan rata-rata saat puncak, jadi antrean tetap tumbuh dan latency p99 masih tinggi."
+    reason: "Empat koneksi masih sedikit di bawah kebutuhan rata-rata saat puncak (sekitar 4,4), jadi antrean tetap tumbuh dan latency p99 masih tinggi."
   - edits: [{node: db, param: pool, value: 100}]
     brute_force: true
     reason: "Seratus koneksi jauh melewati jumlah core, sehingga banyak query berjalan bersamaan dan berebut CPU, dan latency naik lagi."
@@ -80,8 +80,11 @@ wrong_answers:
 debrief: >
   Pool yang terlalu kecil membuat permintaan antre di aplikasi, jadi latency dan error naik padahal
   database sendiri belum sibuk. Ukuran awalnya datang dari dua hitungan: kebutuhan (laju dikali lama
-  koneksi dipegang, sekitar 4 koneksi saat puncak) dan batas sehat database (sekitar dua kali jumlah core).
-  Pool di antara keduanya cukup untuk beban, dan kelebihan permintaan antre dengan sehat.
+  koneksi dipegang) dan batas sehat database (sekitar dua kali jumlah core). Saat puncak 100 RPS, lama
+  pegang rata-rata 0,8 × 40 + 0,2 × 60 = 44 ms, jadi kebutuhannya sekitar 4,4 koneksi, sedikit di atas 4.
+  Karena itu pool 4 gagal, dan pool di antara kebutuhan dan batas sehat cukup untuk beban, sementara
+  kelebihan permintaan antre dengan sehat. Lab ini hanya memodelkan core (tanpa parameter disk), jadi
+  acuannya 2 × 4 core = 8, bukan 2 × core + disk seperti di lesson.
   Pool yang jauh lebih besar tidak membantu, malah membuat query berebut core yang sama.
   Di sistem nyata, angka itu titik awal: ukur dengan uji beban, dan pastikan jumlah semua pool dari semua
   proses tetap di bawah batas koneksi server.

@@ -6,9 +6,9 @@ questions:
     prompt: "Sebuah aplikasi membuka koneksi baru ke PostgreSQL di awal setiap request dan menutupnya di akhir. Query-nya cepat, tetapi tiap request tetap terasa lambat saat trafik naik. Penjelasan mana yang paling tepat?"
     options:
       - "Membuka koneksi hampir tanpa biaya, jadi lambatnya berasal dari query sesudah koneksi terbuka"
-      - "Jumlah koneksi yang dibuka tiap detik melewati ukuran pool, sehingga request harus antre"
+      - "Koneksi harus sebanyak pengguna yang aktif, jadi lambatnya tanda aplikasi kekurangan koneksi"
       - "Tiap koneksi baru membayar ulang TLS, latensi jaringan, dan pembuatan proses di server"
-      - "Setiap koneksi baru memindahkan seluruh tabel ke memori aplikasi sebelum query bisa jalan"
+      - "Koneksi baru menambah thread di atas jumlah core, jadi lambatnya datang dari pergantian konteks CPU"
     answer: 2
     explanation: "Biaya koneksi baru terdiri dari TLS, latensi jaringan, dan kerja PostgreSQL, dan biaya itu terulang di tiap request kalau koneksi tidak dipakai ulang. Anggapan bahwa membuka koneksi hampir gratis (pilihan pertama) keliru."
     sources: [freund-connection-scalability-2020, pg-docs-connect-estab]
@@ -24,9 +24,9 @@ questions:
       - "Antrean menunggu giliran ketika semua koneksi sedang dipakai"
       - "Latensi jaringan untuk membuka koneksi, ditambah TLS bila dipakai"
       - "Eksekusi query SQL itu sendiri, yang tetap berjalan pada kedua cara"
-      - "Pembacaan ulang seluruh tabel dari disk ke dalam cache database"
+      - "Pergantian konteks CPU karena jumlah koneksi aktif melebihi jumlah core"
     answer: [0, 2]
-    explanation: "Proses server, latensi jaringan, dan TLS adalah biaya pembukaan koneksi, dan pool menghindarinya dengan memakai ulang koneksi. Antrean (pilihan kedua) justru harga yang muncul dengan adanya pool, dan query tetap dijalankan di kedua cara."
+    explanation: "Proses server, latensi jaringan, dan TLS adalah biaya pembukaan koneksi, dan pool menghindarinya dengan memakai ulang koneksi. Antrean (pilihan kedua) justru harga yang muncul dengan adanya pool, dan query serta pergantian konteks tetap terjadi di kedua cara."
     sources: [pg-docs-connect-estab, freund-connection-scalability-2020, brandur-postgres-connections-2018]
     targets_misconception: new-connection-is-cheap
 
@@ -49,11 +49,11 @@ questions:
     prompt: "Aplikasi berjalan sebagai 4 proses, dan tiap proses punya pool 20 koneksi. PostgreSQL memakai `max_connections` 100 dengan 3 slot cadangan superuser. Saat deploy bertahap, 4 proses baru menyala sebelum 4 proses lama berhenti (angka contoh). Mana penilaian yang paling tepat?"
     options:
       - "Aman, karena 4 × 20 = 80 masih di bawah 97 slot yang tersedia untuk aplikasi"
-      - "Berisiko saat deploy, karena 8 pool × 20 = 160 koneksi bisa melewati 97 slot"
-      - "Aman, karena proses lama melepas semua koneksinya begitu proses baru menyala"
-      - "Aman, karena batas 97 slot berlaku per proses, jadi 20 koneksi tiap proses selalu muat"
+      - "Berisiko, karena saat deploy 8 pool × 20 = 160 koneksi bisa melewati 97 slot"
+      - "Aman, karena batas 97 slot dihitung per proses, jadi 20 koneksi tiap proses muat"
+      - "Berisiko, karena 20 koneksi per proses sudah melebihi bawaan pool, yaitu 10 koneksi"
     answer: 1
-    explanation: "Total koneksi adalah ukuran pool dikali jumlah proses yang hidup, dan saat deploy jumlah itu bisa berlipat. Menghitung 4 × 20 saja (pilihan pertama) melewatkan masa tumpang tindih itu."
+    explanation: "Total koneksi adalah ukuran pool dikali jumlah proses yang hidup, dan saat deploy jumlah itu bisa berlipat. Menghitung 4 × 20 saja (pilihan pertama) melewatkan masa tumpang tindih itu, dan batas 97 slot berlaku untuk seluruh server, bukan per proses."
     sources: [brandur-postgres-connections-2018, pg-docs-connections]
     targets_misconception: one-pool-one-limit
 
@@ -66,7 +66,7 @@ questions:
       - "Pasang 12 sebagai angka final, karena rumus itu dihitung langsung dari hardware database"
       - "Naikkan jadi 100 sebagai pengaman, karena pool besar tidak merugikan selama batas server cukup"
       - "Samakan dengan jumlah pengguna yang aktif bersamaan, karena tiap pengguna butuh satu koneksi"
-      - "Uji beban mirip produksi pada 12 dan angka di sekitarnya, lalu pilih yang hasilnya terbaik"
+      - "Coba beberapa ukuran di sekitar 12 dengan beban mirip produksi, karena angka itu baru perkiraan awal"
     answer: 3
     explanation: "Rumus itu hanya titik awal, jadi angkanya divalidasi dengan uji beban di sekitarnya. Menaikkan ke 100 (pilihan kedua) keliru karena throughput turun setelah database jenuh."
     sources: [hikaricp-about-pool-sizing, pg-wiki-number-of-connections]
@@ -92,12 +92,12 @@ questions:
     objective: 3
     prompt: "Saat lonjakan, dasbor pool menunjukkan request yang menunggu terus bertambah, dan tiap koneksi dipegang rata-rata 3 detik padahal biasanya 50 ms (angka contoh). Apa langkah pertama yang paling masuk akal?"
     options:
-      - "Menaikkan ukuran pool beberapa kali lipat supaya antrean yang menumpuk cepat habis dilayani"
-      - "Menambah jumlah proses aplikasi supaya lebih banyak pool ikut melayani antrean yang menumpuk"
-      - "Memeriksa kenapa koneksi dipegang 60 kali lebih lama, seperti query lambat atau koneksi bocor"
-      - "Memasang pooler terpisah di depan database supaya antrean yang menumpuk pindah ke tempat lain"
+      - "Naikkan ukuran pool beberapa kali lipat, karena antrean menunjukkan koneksi yang tersedia kurang"
+      - "Tambah proses aplikasi, karena tiap proses baru membawa pool sendiri yang ikut melayani antrean"
+      - "Cari query lambat atau koneksi yang tidak dikembalikan, karena koneksi dipegang terlalu lama"
+      - "Pasang pooler terpisah di depan database, karena pooler menahan antrean menggantikan pool aplikasi"
     answer: 2
-    explanation: "Koneksi yang dipegang jauh lebih lama dari biasanya menunjuk ke query lambat atau koneksi yang bocor. Menambah pool (pilihan pertama) hanya memindahkan antrean ke database yang sudah lambat."
+    explanation: "Koneksi yang dipegang jauh lebih lama dari biasanya menunjuk ke query lambat atau koneksi yang tidak dikembalikan. Menambah pool (pilihan pertama) tidak menyelesaikan penyebabnya dan bisa memperberat database yang sudah lambat."
     sources: [pgbouncer-usage, hikaricp-wiki-dropwizard-metrics]
     targets_misconception: waiting-means-add-connections
 
@@ -118,10 +118,11 @@ questions:
     type: estimate
     difficulty: 2
     objective: 2
-    prompt: "Database punya 8 core dan 2 disk, dan aplikasi berjalan sebagai 6 proses dengan ukuran pool yang sama. Jika total semua pool mengikuti titik awal 2 × core + disk, berapa koneksi per proses? (angka contoh)"
+    prompt: "Sebuah toko melayani sekitar 400 pengguna aktif bersamaan. Databasenya punya 12 core dan 6 disk, dan aplikasi berjalan sebagai 6 proses dengan ukuran pool yang sama. Jika total semua pool mengikuti titik awal 2 × core + disk, berapa koneksi per proses? (angka contoh)"
     unit: "koneksi per proses"
     answer:
-      min: 2.9
-      max: 3.1
-    explanation: "Total titik awal 2 × 8 + 2 = 18, dibagi 6 proses menjadi 3 per proses. Kalau tidak dibagi, hasilnya 18 per proses, dan kalau core dan disk hanya dijumlahkan (8 + 2), totalnya 10."
+      min: 4.9
+      max: 5.1
+    explanation: "Total titik awal 2 × 12 + 6 = 30, dibagi 6 proses menjadi 5 per proses. Jumlah pengguna tidak ikut dihitung. Kesalahan umum: tidak membagi (30), menjumlahkan core dan disk saja (18 total, 3 per proses), atau mengalikan dua pada core dan disk (36 total, 6 per proses)."
     sources: [pg-wiki-number-of-connections]
+    targets_misconception: pool-size-equals-users
