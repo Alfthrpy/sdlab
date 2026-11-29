@@ -54,7 +54,7 @@ concepts:
       - Bisa menghitung ukuran pool yang masuk akal dari jumlah core, beban query, dan batas koneksi database, lalu memvalidasinya dengan pengukuran
       - Bisa mendiagnosis gejala pool yang habis (request menunggu koneksi)
     sources: [pg-docs-connections, pg-wiki-number-of-connections, hikaricp-about-pool-sizing, pgbouncer-features, pg-docs-connect-estab, brandur-postgres-connections-2018, freund-connection-scalability-2020, heroku-concurrency-database-connections, brooker-telling-stories-littles-law, pgbouncer-usage, pgbouncer-config, hikaricp-readme, hikaricp-wiki-dropwizard-metrics]
-    status: planned
+    status: review
     formats: [lesson, quiz, lab]
 
   - id: backup-recovery

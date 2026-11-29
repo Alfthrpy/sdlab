@@ -6,9 +6,9 @@ questions:
     prompt: "Sebuah aplikasi membuka koneksi baru ke PostgreSQL di awal setiap request dan menutupnya di akhir. Query-nya cepat, tetapi tiap request tetap terasa lambat saat trafik naik. Penjelasan mana yang paling tepat?"
     options:
       - "Membuka koneksi hampir tanpa biaya, jadi lambatnya berasal dari query sesudah koneksi terbuka"
-      - "Koneksi harus sebanyak pengguna yang aktif, jadi lambatnya tanda aplikasi kekurangan koneksi"
-      - "Tiap koneksi baru membayar ulang TLS, latensi jaringan, dan pembuatan proses di server"
-      - "Koneksi baru menambah thread di atas jumlah core, jadi lambatnya datang dari pergantian konteks CPU"
+      - "Koneksi yang dibuka terlalu sering membuat database mengantre, jadi lambatnya datang dari antrean di database"
+      - "Tiap koneksi baru membayar ulang TLS, latensi jaringan, dan proses server, jadi lambatnya datang dari biaya pembukaan"
+      - "Server menolak koneksi baru karena melewati `max_connections`, jadi lambatnya datang dari penolakan itu"
     answer: 2
     explanation: "Biaya koneksi baru terdiri dari TLS, latensi jaringan, dan kerja PostgreSQL, dan biaya itu terulang di tiap request kalau koneksi tidak dipakai ulang. Anggapan bahwa membuka koneksi hampir gratis (pilihan pertama) keliru."
     sources: [freund-connection-scalability-2020, pg-docs-connect-estab]
@@ -18,15 +18,15 @@ questions:
     type: multi
     difficulty: 2
     objective: 1
-    prompt: "Pilih dua hal yang dibayar aplikasi setiap kali membuka koneksi baru ke PostgreSQL, tetapi tidak dibayar lagi saat meminjam koneksi yang sudah ada dari pool."
+    prompt: "Pilih dua hal yang dibayar setiap kali membuka koneksi baru ke PostgreSQL, tetapi tidak dibayar lagi saat meminjam koneksi yang sudah ada dari pool."
     options:
       - "Pembuatan satu proses khusus di sisi server untuk koneksi itu"
       - "Antrean menunggu giliran ketika semua koneksi sedang dipakai"
       - "Latensi jaringan untuk membuka koneksi, ditambah TLS bila dipakai"
-      - "Eksekusi query SQL itu sendiri, yang tetap berjalan pada kedua cara"
-      - "Pergantian konteks CPU karena jumlah koneksi aktif melebihi jumlah core"
+      - "Eksekusi query SQL itu sendiri"
+      - "Penulisan data hasil query ke disk di server"
     answer: [0, 2]
-    explanation: "Proses server, latensi jaringan, dan TLS adalah biaya pembukaan koneksi, dan pool menghindarinya dengan memakai ulang koneksi. Antrean (pilihan kedua) justru harga yang muncul dengan adanya pool, dan query serta pergantian konteks tetap terjadi di kedua cara."
+    explanation: "Proses server, latensi jaringan, dan TLS adalah biaya pembukaan koneksi, dan pool menghindarinya dengan memakai ulang koneksi. Antrean (pilihan kedua) justru harga yang muncul dengan adanya pool, dan eksekusi query serta penulisan datanya tetap terjadi di kedua cara."
     sources: [pg-docs-connect-estab, freund-connection-scalability-2020, brandur-postgres-connections-2018]
     targets_misconception: new-connection-is-cheap
 
@@ -51,7 +51,7 @@ questions:
       - "Aman, karena 4 × 20 = 80 masih di bawah 97 slot yang tersedia untuk aplikasi"
       - "Berisiko, karena saat deploy 8 pool × 20 = 160 koneksi bisa melewati 97 slot"
       - "Aman, karena batas 97 slot dihitung per proses, jadi 20 koneksi tiap proses muat"
-      - "Berisiko, karena 20 koneksi per proses sudah melebihi bawaan pool, yaitu 10 koneksi"
+      - "Berisiko, karena pool aplikasi hanya boleh memakai separuh slot, jadi 80 pun sudah terlalu besar"
     answer: 1
     explanation: "Total koneksi adalah ukuran pool dikali jumlah proses yang hidup, dan saat deploy jumlah itu bisa berlipat. Menghitung 4 × 20 saja (pilihan pertama) melewatkan masa tumpang tindih itu, dan batas 97 slot berlaku untuk seluruh server, bukan per proses."
     sources: [brandur-postgres-connections-2018, pg-docs-connections]
@@ -61,12 +61,12 @@ questions:
     type: mcq
     difficulty: 2
     objective: 2
-    prompt: "Rumus 2 × core + disk memberi angka awal 12 untuk pool sebuah toko (angka contoh). Apa langkah berikutnya yang paling tepat?"
+    prompt: "Rumus 2 × core + disk memberi angka 12 untuk pool sebuah toko (angka contoh). Apa langkah berikutnya yang paling tepat?"
     options:
       - "Pasang 12 sebagai angka final, karena rumus itu dihitung langsung dari hardware database"
       - "Naikkan jadi 100 sebagai pengaman, karena pool besar tidak merugikan selama batas server cukup"
       - "Samakan dengan jumlah pengguna yang aktif bersamaan, karena tiap pengguna butuh satu koneksi"
-      - "Coba beberapa ukuran di sekitar 12 dengan beban mirip produksi, karena angka itu baru perkiraan awal"
+      - "Coba beberapa ukuran di sekitar 12 dengan beban mirip produksi, karena angka itu masih perlu dibuktikan dengan pengukuran"
     answer: 3
     explanation: "Rumus itu hanya titik awal, jadi angkanya divalidasi dengan uji beban di sekitarnya. Menaikkan ke 100 (pilihan kedua) keliru karena throughput turun setelah database jenuh."
     sources: [hikaricp-about-pool-sizing, pg-wiki-number-of-connections]
@@ -88,7 +88,7 @@ questions:
 
   - id: connection-pooling-q07
     type: mcq
-    difficulty: 3
+    difficulty: 2
     objective: 3
     prompt: "Saat lonjakan, dasbor pool menunjukkan request yang menunggu terus bertambah, dan tiap koneksi dipegang rata-rata 3 detik padahal biasanya 50 ms (angka contoh). Apa langkah pertama yang paling masuk akal?"
     options:
