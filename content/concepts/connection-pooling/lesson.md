@@ -20,7 +20,7 @@ status: review
 
 Membuka koneksi database baru di setiap request memboroskan waktu dan memori. Karena itu aplikasi menyimpan beberapa koneksi yang sudah terbuka dan memakainya bergantian. Ukuran simpanan itu sebaiknya kecil dan dihitung, bukan sebesar mungkin.
 
-Lanjutkan toko online dari lesson sebelumnya, dengan puncak sekitar 70 RPS. Awalnya setiap request membuka koneksi baru ke PostgreSQL. Biayanya terdiri dari TLS, latensi jaringan, lalu kerja PostgreSQL sendiri.[^freund-connection-scalability-2020] PostgreSQL melayani tiap koneksi dengan satu proses khusus, yang dimulai saat koneksi diminta.[^pg-docs-connect-estab] Semua biaya itu dibayar ulang di setiap request, lalu dibuang.
+Lanjutkan toko online dari lesson sebelumnya, dengan puncak sekitar 70 RPS. Awalnya setiap request membuka koneksi baru ke PostgreSQL. Biayanya terdiri dari negosiasi enkripsi (TLS), latensi jaringan, lalu kerja PostgreSQL sendiri.[^freund-connection-scalability-2020] PostgreSQL melayani tiap koneksi dengan satu proses khusus, yang dimulai saat koneksi diminta.[^pg-docs-connect-estab] Semua biaya itu dibayar ulang di setiap request, lalu dibuang.
 
 ## Tahap 1: pakai pool
 
@@ -28,19 +28,25 @@ Lanjutkan toko online dari lesson sebelumnya, dengan puncak sekitar 70 RPS. Awal
 
 ## Tahap 2: berapa ukurannya?
 
-Pool besar terasa aman, tetapi database punya sumber daya terbatas. Menambah koneksi menaikkan throughput sampai sumber daya itu jenuh, lalu *throughput* (jumlah request yang selesai per detik) turun.[^pg-wiki-number-of-connections] Saat database jenuh, transaksi yang antre sering selesai lebih cepat daripada yang dipaksa jalan bersamaan.[^pg-wiki-number-of-connections] Jadi kelebihan pekerjaan sebaiknya antre di pool.
+Pool besar terasa aman, tetapi database punya sumber daya terbatas. Menambah koneksi menaikkan *throughput* (jumlah request yang selesai per detik) sampai sumber daya itu penuh, lalu throughput turun.[^pg-wiki-number-of-connections] Saat database penuh, transaksi yang antre sering selesai lebih cepat daripada yang dipaksa jalan bersamaan.[^pg-wiki-number-of-connections] Jadi kelebihan pekerjaan sebaiknya antre di pool.
 
-Tiga angka menentukan ukurannya. Pertama, kebutuhan. *Little's law* menghubungkan jumlah yang sedang dilayani dengan laju kedatangan dikali lama tiap layanan.[^brooker-telling-stories-littles-law] Untuk pool, koneksi terpakai rata-rata sama dengan RPS dikali lama satu request memegang koneksi. Misalkan puncak 70 RPS dan tiap request memegang koneksi 50 ms (angka contoh). Rata-ratanya 70 × 0,05 = 3,5 koneksi, ditambah ruang untuk lonjakan.
+Mulai dari kebutuhan toko. Menurut *Little's law*, koneksi yang terpakai rata-rata sama dengan RPS dikali lama satu request memegang koneksi.[^brooker-telling-stories-littles-law] Misalkan puncak 70 RPS dan tiap request memegang koneksi 50 ms (angka contoh): 70 × 0,05 = 3,5 koneksi. Tambahkan sedikit ruang untuk lonjakan.
 
-Kedua, batas sehat database. Titik awal untuk koneksi yang aktif bekerja adalah 2 × jumlah core ditambah jumlah disk.[^pg-wiki-number-of-connections] Mesin 4 core dengan satu disk memberi 9.[^hikaricp-about-pool-sizing] Itu hanya titik awal, jadi uji beban di sekitarnya.[^hikaricp-about-pool-sizing]
+Lalu batas sehat database. Database toko berjalan di mesin 4 core dengan satu disk. Titik awal untuk koneksi yang aktif bekerja adalah 2 × jumlah core ditambah jumlah disk.[^pg-wiki-number-of-connections] Untuk mesin ini hasilnya 9.[^hikaricp-about-pool-sizing] Itu hanya titik awal, jadi uji beban di sekitarnya.[^hikaricp-about-pool-sizing]
 
-Ketiga, batas koneksi server. PostgreSQL membatasi koneksi lewat `max_connections`, umumnya 100, dan secara bawaan 3 slot dicadangkan untuk superuser.[^pg-docs-connections] Pool umumnya milik satu proses, jadi bandingkan batas itu dengan jumlah proses dikali ukuran pool.[^brandur-postgres-connections-2018] Hitung juga saat deploy, karena proses baru bisa menyala sebelum yang lama berhenti.[^brandur-postgres-connections-2018]
+Kebutuhan 3,5 ada di bawah batas 9, jadi pool untuk seluruh toko yang masuk akal ada di antara 4 dan 9 koneksi.
 
-Toko ini menjalankan 3 proses aplikasi. Rumus tadi menghitung koneksi di database, jadi 9 dibagi 3 memberi pool 3 per proses. Totalnya sekitar 2,5 kali kebutuhan rata-rata. Itu jauh di bawah sisa 97 slot, bahkan bila deploy sempat menggandakan prosesnya. Terakhir, ukur: ubah ukuran pool sedikit demi sedikit dalam uji beban, lalu lihat apakah latency dan error membaik.[^pg-wiki-number-of-connections]
+## Tahap 3: banyak proses dan batas server
 
-## Tahap 3: pool habis
+Toko menjalankan 3 proses aplikasi, dan pool biasanya milik satu proses.[^brandur-postgres-connections-2018] Angka tadi berlaku untuk seluruh toko, jadi bagi tiga: pool 3 koneksi per proses, total 9.
 
-Misalkan saat promo halaman checkout melambat, lalu sebagian request gagal. Log berisi pesan bahwa koneksi tidak didapat dalam 5 detik. Itu *pool habis*: semua koneksi sedang dipinjam, sehingga request berikutnya menunggu, dan umumnya gagal bila batas waktunya lewat.[^heroku-concurrency-database-connections]
+Server juga punya batas. PostgreSQL membatasi koneksi lewat `max_connections`, umumnya 100, dan secara bawaan 3 di antaranya dicadangkan untuk admin database.[^pg-docs-connections] Tersisa 97 slot, jadi total 9 aman. Hitung juga saat deploy: proses baru bisa menyala sebelum yang lama berhenti,[^brandur-postgres-connections-2018] jadi totalnya bisa sementara menjadi 18, masih jauh di bawah 97.
+
+Terakhir, ukur. Ubah ukuran pool sedikit demi sedikit dalam uji beban, lalu lihat apakah latency dan error membaik.[^pg-wiki-number-of-connections]
+
+## Tahap 4: pool habis
+
+Misalkan saat promo halaman checkout melambat, lalu sebagian request gagal. Log berisi pesan bahwa koneksi tidak didapat sebelum batas waktu. Itu *pool habis*: semua koneksi sedang dipinjam, sehingga request berikutnya menunggu, dan umumnya gagal bila batas waktunya lewat.[^heroku-concurrency-database-connections]
 
 Menunggu sebentar itu normal. Yang berbahaya adalah antrean yang terus tumbuh. Pantau jumlah request yang menunggu, lama menunggu, dan lama tiap koneksi dipegang.[^hikaricp-wiki-dropwizard-metrics] Antrean tumbuh karena pool terlalu kecil untuk lajunya, atau karena server kewalahan sehingga koneksi lama kembali.[^pgbouncer-usage]
 
