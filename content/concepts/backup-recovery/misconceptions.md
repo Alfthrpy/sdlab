@@ -18,13 +18,13 @@ concept: backup-recovery
 
 **Keyakinan keliru:** Backup sekali sehari itu standar, jadi saya tidak perlu menghitung jadwalnya.
 
-**Kenapa keliru:** Data terbaru berisiko sampai sempat disalin, jadi jarak antar backup menentukan berapa banyak yang hilang.[^google-sre-book-data-integrity-ch26] Jadwal harus diturunkan dari berapa banyak data terbaru yang boleh hilang (RPO) dan berapa cepat data harus kembali (RTO).[^atlassian-pir-april-2022] Sekali sehari bisa terlalu jarang untuk satu toko dan terlalu rapat untuk toko lain.
+**Kenapa keliru:** Data terbaru berisiko sampai sempat disalin, jadi jarak antar backup menentukan berapa banyak yang hilang.[^google-sre-book-data-integrity-ch26] Jadwal harus diturunkan dari berapa banyak data terbaru yang boleh hilang (RPO) dan berapa cepat data harus kembali (RTO).[^google-sre-book-data-integrity-ch26][^atlassian-pir-april-2022] Sekali sehari bisa terlalu jarang untuk satu toko dan terlalu rapat untuk toko lain.
 
 ## frequent-backup-fast-restore
 
 **Keyakinan keliru:** Kalau backup dibuat sering, pemulihannya otomatis cepat dan target waktu mati pasti terpenuhi.
 
-**Kenapa keliru:** Frekuensi backup penuh menentukan berapa banyak data yang hilang, bukan berapa lama pemulihan. Memuat data kembali kira-kira selama membuat backup yang sama, dan makin dekat salinannya, makin cepat pemulihannya.[^google-sre-book-data-integrity-ch26] Incremental yang makin banyak malah menambah pekerjaan, sebab backup penuh dimuat dulu lalu tiap incremental diterapkan satu per satu.[^mysql-84-backup-recovery]
+**Kenapa keliru:** Frekuensi backup penuh menentukan berapa banyak data yang hilang, bukan berapa lama pemulihan. Memuat data kembali kira-kira selama membuat backup yang sama, dan salinan yang disimpan lebih dekat ke database bisa dipulihkan lebih cepat.[^google-sre-book-data-integrity-ch26] Incremental yang makin banyak malah menambah pekerjaan, sebab backup penuh dimuat dulu lalu tiap incremental diterapkan satu per satu.[^mysql-84-backup-recovery]
 
 ## backup-ran-means-safe
 

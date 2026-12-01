@@ -66,7 +66,7 @@ concepts:
       - Bisa menentukan frekuensi backup dari batas kehilangan data (RPO) dan waktu pemulihan (RTO) yang diterima
       - Bisa menjelaskan mengapa backup yang belum pernah di-restore belum bisa dianggap aman
     sources: [pg-docs-backup-restore, mysql-84-backup-recovery, atlassian-pir-april-2022, google-sre-book-data-integrity-ch26]
-    status: planned
+    status: review
     formats: [lesson, quiz]
 
   - id: simple-deploys

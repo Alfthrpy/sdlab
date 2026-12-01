@@ -61,7 +61,7 @@ questions:
     type: mcq
     difficulty: 3
     objective: 2
-    prompt: "Sebuah toko menetapkan RPO satu jam dan RTO dua jam (angka contoh). Backup penuh dibuat tiap malam, dan tiap 30 menit log perubahan disalin ke mesin lain dalam beberapa menit. Memuat satu backup penuh ke mesin baru memakan tiga jam. Mesin utama hilang total. Persyaratan mana yang tidak terpenuhi?"
+    prompt: "Sebuah toko menetapkan RPO satu jam dan RTO dua jam (angka contoh). Backup penuh dibuat tiap malam dan disimpan di mesin lain, dan tiap 30 menit log perubahan disalin ke mesin lain dalam beberapa menit. Memuat satu backup penuh ke mesin baru memakan tiga jam. Mesin utama hilang total. Persyaratan mana yang tidak terpenuhi?"
     options:
       - "Hanya RPO yang terlewati, karena perubahan di antara dua salinan log bisa hilang"
       - "Hanya RTO yang terlewati, karena memuat backup penuh saja melebihi dua jam"
@@ -122,7 +122,7 @@ questions:
     objective: 1
     prompt: "Cocokkan kejadian pada toko dengan hasilnya."
     pairs:
-      - ["Disk mesin utama mati, dan toko punya replica", "Toko bisa lanjut tanpa kehilangan satu pesanan pun"]
+      - ["Disk mesin utama mati, dan toko punya replica", "Toko bisa lanjut memakai data dari replica, paling banyak kehilangan perubahan beberapa detik terakhir"]
       - ["Skrip menghapus semua pesanan, dan toko hanya punya replica", "Semua salinan ikut kosong dan tidak ada jalan kembali"]
       - ["Skrip menghapus semua pesanan, dan toko punya backup di mesin lain", "Pesanan kembali, kecuali yang masuk setelah salinan terakhir"]
       - ["Disk mesin utama mati, dan satu-satunya backup ada di disk itu", "Salinan ikut rusak dan datanya hilang permanen"]
