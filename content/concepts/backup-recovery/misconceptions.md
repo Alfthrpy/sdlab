@@ -24,10 +24,10 @@ concept: backup-recovery
 
 **Keyakinan keliru:** Kalau backup dibuat sering, pemulihannya otomatis cepat dan target waktu mati pasti terpenuhi.
 
-**Kenapa keliru:** Frekuensi menentukan berapa banyak data yang hilang, bukan berapa lama pemulihan. Memulihkan kemungkinan besar selama membuat backup-nya, dan makin dekat salinannya, makin cepat pemulihannya.[^google-sre-book-data-integrity-ch26] Waktu pemulihan ditentukan oleh metode dan lokasi backup, bukan oleh jumlah backup.
+**Kenapa keliru:** Frekuensi backup penuh menentukan berapa banyak data yang hilang, bukan berapa lama pemulihan. Memuat data kembali kira-kira selama membuat backup yang sama, dan makin dekat salinannya, makin cepat pemulihannya.[^google-sre-book-data-integrity-ch26] Incremental yang makin banyak malah menambah pekerjaan, sebab backup penuh dimuat dulu lalu tiap incremental diterapkan satu per satu.[^mysql-84-backup-recovery]
 
 ## backup-ran-means-safe
 
 **Keyakinan keliru:** Skrip backup selesai tanpa error tiap malam, jadi datanya pasti bisa dipulihkan saat dibutuhkan.
 
-**Kenapa keliru:** Jalur pemulihan bisa rusak diam-diam: backup kosong, tidak lengkap, atau pemulihan yang terlalu lama. Kamu baru tahu bisa pulih setelah benar-benar memulihkan.[^google-sre-book-data-integrity-ch26] Atlassian punya backup dan bisa memulihkan satu situs, tetapi pemulihan ratusan situs sekaligus belum pernah dilatih, dan sebagian pelanggan menunggu sampai 14 hari.[^atlassian-pir-april-2022]
+**Kenapa keliru:** Status sukses hanya berarti skrip berjalan sampai akhir. Ia tidak memeriksa apakah isi file lengkap, apakah mesin pemulihan punya sumber daya cukup, atau apakah pemuatan selesai dalam waktu wajar.[^google-sre-book-data-integrity-ch26] Atlassian punya backup dan bisa memulihkan satu situs, tetapi pemulihan ratusan situs sekaligus belum pernah dilatih, dan sebagian pelanggan menunggu sampai 14 hari.[^atlassian-pir-april-2022]

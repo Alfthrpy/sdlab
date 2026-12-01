@@ -6,11 +6,11 @@ questions:
     prompt: "Sebuah toko punya replica yang menyalin mesin utama secara otomatis, ditambah backup harian di mesin lain. Skrip perawatan menjalankan `DELETE FROM orders` tanpa `WHERE` di mesin utama. Cara mana yang bisa mengembalikan pesanan kemarin?"
     options:
       - "Beralih ke replica, karena replica menyimpan salinan penuh dari mesin utama"
-      - "Memulihkan dari backup harian, karena backup disimpan terpisah dan tidak ikut berubah"
+      - "Memulihkan dari backup harian, karena backup itu dibuat sebelum skrip berjalan"
       - "Menyalin ulang dari replica ke mesin utama, karena replica menyimpan versi data yang benar"
-      - "Membuat replica kedua, karena dua replica saling mengoreksi data yang hilang"
+      - "Menjalankan backup baru sekarang, karena backup baru akan menangkap pesanan kemarin"
     answer: 1
-    explanation: "Delete tadi ikut tersalin ke replica, jadi replica sudah kosong. Backup diambil pada satu saat dan disimpan terpisah, sehingga pesanan kemarin masih ada di sana."
+    explanation: "Delete tadi ikut tersalin ke replica, jadi replica sudah kosong. Backup baru yang dibuat sekarang juga hanya menyalin tabel yang sudah kosong, sedangkan backup harian menyimpan keadaan sebelum skrip berjalan."
     sources: [google-sre-book-data-integrity-ch26]
     targets_misconception: replica-is-backup
 
@@ -21,9 +21,9 @@ questions:
     prompt: "Pilih dua kerusakan yang ikut tersalin ke replica, sehingga hanya backup yang bisa mengembalikan datanya."
     options:
       - "Skrip perawatan menghapus semua baris tabel `orders`"
-      - "Disk mesin utama rusak total dan tidak bisa dibaca"
-      - "Bug aplikasi menulis total harga yang salah ke ribuan pesanan"
-      - "Listrik mesin utama padam selama satu jam"
+      - "Disk mesin utama rusak total sehingga datanya tidak bisa dibaca"
+      - "Bug aplikasi menulis total harga salah ke banyak pesanan"
+      - "Mesin utama mati karena listrik padam dan tidak menyala lagi"
     answer: [0, 2]
     explanation: "Delete yang keliru dan data yang salah ditulis ke mesin utama, lalu disalin otomatis ke replica. Disk rusak dan listrik padam menimpa satu mesin, jadi replica masih punya datanya."
     sources: [google-sre-book-data-integrity-ch26, atlassian-pir-april-2022]
@@ -33,14 +33,14 @@ questions:
     type: mcq
     difficulty: 2
     objective: 1
-    prompt: "Sebuah toko menyimpan backup harian di folder `/backup` pada disk yang sama dengan database. Kerusakan mana yang membuat backup itu ikut tidak berguna?"
+    prompt: "Sebuah toko menyimpan backup harian di folder `/backup` pada disk yang sama dengan database mesin utama. Kerusakan mana yang membuat backup itu ikut tidak berguna?"
     options:
-      - "Skrip yang salah menghapus tabel `orders`"
-      - "Bug aplikasi yang merusak harga pada banyak pesanan"
-      - "Disk mesin yang rusak dan tidak bisa dibaca"
-      - "Migrasi yang salah dijalankan pada tabel `users`"
-    answer: 2
-    explanation: "Backup di disk yang sama ikut hilang saat disk itu rusak. Tiga kerusakan lainnya hanya mengubah data di database, sehingga backup di folder lain masih utuh."
+      - "Disk mesin utama rusak dan isinya tidak bisa dibaca"
+      - "Skrip perawatan menghapus tabel `orders` tanpa sengaja"
+      - "Listrik padam sejam lalu mesin menyala kembali normal"
+      - "Disk mesin replica rusak sementara mesin utama sehat"
+    answer: 0
+    explanation: "Backup di disk yang sama dengan data ikut hilang saat disk itu rusak. Skrip dan listrik padam tidak menyentuh folder backup, dan disk replica tidak menyimpan backup itu sama sekali."
     sources: [google-sre-book-data-integrity-ch26]
     targets_misconception: backup-same-disk
 
@@ -61,14 +61,14 @@ questions:
     type: mcq
     difficulty: 3
     objective: 2
-    prompt: "Sebuah toko menetapkan RPO satu jam dan RTO dua jam (angka contoh). Backup penuh dibuat tiap 30 menit. Memuat satu backup penuh ke mesin baru memakan tiga jam. Persyaratan mana yang belum terpenuhi?"
+    prompt: "Sebuah toko menetapkan RPO satu jam dan RTO dua jam (angka contoh). Backup penuh dibuat tiap malam, dan tiap 30 menit log perubahan disalin ke mesin lain dalam beberapa menit. Memuat satu backup penuh ke mesin baru memakan tiga jam. Mesin utama hilang total. Persyaratan mana yang tidak terpenuhi?"
     options:
-      - "Hanya RPO yang terlewati, karena data tetap bisa hilang di antara dua backup"
-      - "Keduanya terlewati, karena backup yang rapat membuat pemulihan makin lama"
-      - "Keduanya terpenuhi, karena backup tiap 30 menit lebih rapat dari RPO"
-      - "Hanya RTO yang terlewati, karena pemulihan tiga jam melebihi batas dua jam"
-    answer: 3
-    explanation: "Jarak 30 menit lebih pendek dari RPO satu jam, jadi RPO terpenuhi. Pemulihan tiga jam melewati RTO dua jam, dan backup yang lebih sering tidak mempercepatnya (pilihan ketiga mengabaikan RTO)."
+      - "Hanya RPO yang terlewati, karena perubahan di antara dua salinan log bisa hilang"
+      - "Hanya RTO yang terlewati, karena memuat backup penuh saja melebihi dua jam"
+      - "Keduanya terpenuhi, karena salinan log tiap 30 menit lebih rapat dari RPO"
+      - "Keduanya terlewati, karena backup penuh baru ada tiap malam sehingga data seharian hilang"
+    answer: 1
+    explanation: "Salinan log tiap 30 menit lebih rapat dari RPO satu jam, jadi RPO terpenuhi. Memuat backup penuh saja sudah tiga jam, melewati RTO dua jam, dan menerapkan log sesudahnya menambah waktu. Jadi pilihan yang menganggap data seharian hilang keliru: log menutup selisihnya."
     sources: [atlassian-pir-april-2022, google-sre-book-data-integrity-ch26]
     targets_misconception: frequent-backup-fast-restore
 
@@ -78,12 +78,12 @@ questions:
     objective: 2
     prompt: "Sebuah toko kecil menerima kehilangan paling banyak sehari pesanan dan waktu mati beberapa jam (angka contoh). Databasenya sibuk di siang hari. Rencana mana yang memenuhi kebutuhan itu dengan beban paling kecil pada database?"
     options:
-      - "Backup penuh sekali sehari di jam sepi, disimpan di mesin lain"
-      - "Backup penuh tiap lima menit sepanjang hari, supaya tidak ada pesanan hilang"
-      - "Hanya satu replica di mesin lain, supaya semua perubahan langsung tersalin"
-      - "Backup penuh tiap jam di siang hari, supaya kehilangan paling banyak sejam"
-    answer: 0
-    explanation: "Jarak sehari sama dengan kehilangan yang diterima, dan backup di jam sepi tidak mengganggu pengguna. Backup tiap lima menit atau tiap jam memenuhi syarat juga, tetapi membebani database tanpa kebutuhan, dan replica saja tidak bisa mengembalikan data yang terhapus."
+      - "Backup penuh sekali seminggu saat sepi, karena itu memberi beban paling kecil pada database"
+      - "Backup penuh tiap lima menit sepanjang hari, supaya tidak ada pesanan yang hilang"
+      - "Backup penuh sekali sehari saat sepi, karena jarak sehari sama dengan kehilangan yang diterima"
+      - "Satu replica di mesin lain, karena semua perubahan langsung tersalin ke sana"
+    answer: 2
+    explanation: "Jarak sehari pas dengan kehilangan yang diterima, dan satu backup di saat sepi paling ringan bagi pengguna. Backup mingguan bisa menghilangkan seminggu pesanan, backup tiap lima menit membebani database tanpa kebutuhan, dan replica tidak mengembalikan data yang terhapus."
     sources: [google-sre-book-data-integrity-ch26]
 
   - id: backup-recovery-q07
@@ -92,12 +92,12 @@ questions:
     objective: 3
     prompt: "Skrip backup malam sebuah toko selesai tanpa error selama berbulan-bulan. Tindakan mana yang benar-benar membuktikan backup itu bisa dipakai?"
     options:
-      - "Memulihkan backup ke mesin lain lalu memeriksa datanya"
-      - "Membaca log skrip backup tiap pagi"
-      - "Memeriksa ukuran file backup bertambah tiap hari"
-      - "Menyalin file backup ke satu lokasi tambahan"
-    answer: 0
-    explanation: "Backup baru terbukti bisa dipulihkan setelah benar-benar dipulihkan dan datanya diperiksa. Log yang bersih (pilihan kedua) hanya menunjukkan skrip berjalan, padahal backup bisa kosong atau tidak lengkap."
+      - "Membaca log skrip backup tiap pagi lalu memastikan tidak ada error"
+      - "Memeriksa ukuran file backup tiap hari lalu memastikan terus bertambah"
+      - "Menyalin file backup ke lokasi kedua lalu memastikan ukurannya sama"
+      - "Memulihkan backup ke mesin lain lalu memeriksa jumlah baris tabel"
+    answer: 3
+    explanation: "Backup baru terbukti bisa dipulihkan setelah benar-benar dipulihkan dan datanya diperiksa. Log yang bersih hanya menunjukkan skrip berjalan, padahal backup bisa kosong atau tidak lengkap."
     sources: [google-sre-book-data-integrity-ch26]
     targets_misconception: backup-ran-means-safe
 
@@ -112,7 +112,7 @@ questions:
       - "Latih pemulihan penuh, karena pemulihan satu tabel tidak mewakili seluruh database"
       - "Anggap backup sudah aman, karena pemulihan tabel kecil tadi berhasil tanpa error"
     answer: 2
-    explanation: "Latihan baru berguna bila ukurannya mirip bencana yang mungkin terjadi, sehingga lama pemulihan sebenarnya ketahuan sebelum darurat. Pemulihan satu tabel yang berhasil (pilihan terakhir) tidak membuktikan seluruh database bisa pulih dalam RTO."
+    explanation: "Latihan baru berguna bila ukurannya mirip bencana yang mungkin terjadi, sehingga lama pemulihan sebenarnya ketahuan sebelum darurat. Pemulihan satu tabel yang berhasil tidak membuktikan seluruh database bisa pulih dalam RTO."
     sources: [atlassian-pir-april-2022, google-sre-book-data-integrity-ch26]
     targets_misconception: backup-ran-means-safe
 
@@ -122,10 +122,11 @@ questions:
     objective: 1
     prompt: "Cocokkan kejadian pada toko dengan hasilnya."
     pairs:
-      - ["Disk mesin utama mati, dan toko punya replica", "Data tetap ada di replica"]
-      - ["Skrip menghapus semua pesanan, dan toko hanya punya replica", "Replica ikut kosong dan data tidak bisa kembali"]
-      - ["Skrip menghapus semua pesanan, dan toko punya backup di mesin lain", "Data kembali sampai saat backup terakhir"]
-    explanation: "Replica melindungi dari matinya satu mesin, sedangkan backup melindungi dari data yang salah. Pasangan kedua adalah kekeliruan umum: replica dianggap sama dengan backup, padahal delete ikut tersalin."
+      - ["Disk mesin utama mati, dan toko punya replica", "Toko bisa lanjut tanpa kehilangan satu pesanan pun"]
+      - ["Skrip menghapus semua pesanan, dan toko hanya punya replica", "Semua salinan ikut kosong dan tidak ada jalan kembali"]
+      - ["Skrip menghapus semua pesanan, dan toko punya backup di mesin lain", "Pesanan kembali, kecuali yang masuk setelah salinan terakhir"]
+      - ["Disk mesin utama mati, dan satu-satunya backup ada di disk itu", "Salinan ikut rusak dan datanya hilang permanen"]
+    explanation: "Replica melindungi dari matinya satu mesin, sedangkan backup melindungi dari data yang salah. Pasangan kedua adalah kekeliruan umum: replica dianggap sama dengan backup, padahal delete ikut tersalin. Pasangan keempat menunjukkan backup yang ikut hilang karena satu disk dengan datanya."
     sources: [google-sre-book-data-integrity-ch26, atlassian-pir-april-2022]
     targets_misconception: replica-is-backup
 
@@ -135,11 +136,11 @@ questions:
     objective: 3
     prompt: "Pilih dua hal yang harus diperiksa dalam latihan pemulihan sebuah toko."
     options:
-      - "Jumlah baris `orders` setelah pemulihan sesuai dengan yang diharapkan"
-      - "Lama pemulihan dibandingkan dengan batas RTO"
       - "Skrip backup berakhir dengan status sukses tiap malam"
-      - "Replica masih sinkron dengan mesin utama"
-    answer: [0, 1]
-    explanation: "Latihan memeriksa bahwa data hasil pemulihan benar dan bahwa lamanya masuk RTO. Status sukses skrip (pilihan ketiga) tidak membuktikan backup bisa dipulihkan, dan replica tidak ikut dalam pemulihan dari backup."
+      - "Jumlah baris `orders` hasil pemulihan sesuai harapan"
+      - "Jumlah baris `orders` di replica sama dengan mesin utama"
+      - "Lama pemulihan yang tercatat masih di bawah batas RTO"
+    answer: [1, 3]
+    explanation: "Latihan memeriksa bahwa data hasil pemulihan benar dan bahwa lamanya masuk RTO. Status sukses skrip tidak membuktikan backup bisa dipulihkan, dan isi replica tidak mengatakan apa pun tentang backup."
     sources: [google-sre-book-data-integrity-ch26]
     targets_misconception: backup-ran-means-safe
