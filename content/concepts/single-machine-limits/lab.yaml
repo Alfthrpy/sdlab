@@ -1,0 +1,100 @@
+# Lab spec for single-machine-limits. Format: docs/conventions/content-schema.md section 5.
+# Learner-facing text is Indonesian; keys and ids are English. The numbers are simulation inputs.
+# Practices objective 2 (read utilization and saturation of one resource, here database CPU) and
+# objective 3 (size a bigger machine from utilization data under a ceiling on machine size).
+# Objective 1 (telling CPU, memory, disk and connections apart) needs several resources in the model
+# and is not modelled here: only CPU is.
+# The simulator catalog is not vendored yet, so the db parameter `cores` as the machine size, and the way
+# queries compete for cores, are provisional: the lab is marked illustrative until the catalog defines them.
+# Model assumption behind the numbers: at peak every query occupies one core for read_ms or write_ms, so
+# demand = rate x mean query time = 150 x (0.8 x 40 + 0.2 x 60) ms = 6.6 cores.
+id: single-machine-limits-lab
+concept: single-machine-limits
+contract_version: "0.1.0"           # the simulator contract is 1.0.0 only after it is frozen
+mode: tune
+difficulty: 2
+duration_min: 15
+illustrative: true
+illustrative_note: "Katalog simulator belum mendefinisikan ukuran mesin database. Lab ini mengasumsikan parameter cores adalah jumlah core CPU database, tiap query memakai satu core selama waktu query-nya, dan pool koneksi cukup besar sehingga tidak membatasi. Memori dan disk tidak dimodelkan. Angka dan bentuk kurvanya ilustrasi, bukan ukuran mesin atau harga nyata."
+title: "Mesin database toko saat promo"
+goal: >
+  Saat promo, latency p99 toko naik dan sebagian permintaan gagal karena timeout, sementara CPU
+  database hampir selalu penuh. Turunkan utilisasi database ke bawah 70%, jaga latency p99 di bawah
+  300 ms dan error di bawah 1%, tanpa memakai mesin lebih dari 16 core.
+
+topology:
+  nodes:
+    - {id: users, type: client, params: {timeout_ms: 2000, retries: 0}}
+    - {id: app, type: api-server, params: {instances: 3, threads: 16, service_ms: 5}}
+    - {id: db, type: db, params: {pool: 16, read_ms: 40, write_ms: 60, cores: 4}}
+  edges: [[users, app], [app, db]]
+
+traffic:
+  read_share: 0.8
+  schedule: [{at_s: 0, rate: 40}, {at_s: 120, rate: 150}]
+
+allowed_edits:
+  - {node: db, param: cores, min: 1, max: 64}
+
+targets:
+  - id: db-load
+    metric: utilization
+    node: db
+    window: {from_s: 180, to_s: 600}
+    aggregate: mean
+    op: "<"
+    value: 0.7
+    feedback_fail: "Utilisasi database masih 70% atau lebih: ruang untuk lonjakan terlalu tipis."
+    feedback_pass: "Utilisasi database di bawah 70% saat jam ramai."
+  - id: latency-p99-toko
+    metric: latency_ms
+    window: {from_s: 180, to_s: 600}
+    aggregate: p99
+    op: "<="
+    value: 300
+    feedback_fail: "Latency p99 masih di atas 300 ms: permintaan masih antre menunggu CPU database."
+    feedback_pass: "Latency p99 sudah di bawah 300 ms."
+  - id: tetap-sukses                # pairs the latency target with an error target (rule C12)
+    metric: error_rate
+    window: {from_s: 180, to_s: 600}
+    aggregate: mean
+    op: "<="
+    value: 0.01
+    feedback_fail: "Masih ada permintaan yang gagal lebih dari 1%."
+    feedback_pass: "Hampir semua permintaan berhasil."
+
+structural_rules:
+  - id: anggaran-mesin
+    predicate: param-range
+    args: {node: db, param: cores, max: 16}
+    feedback_fail: "Mesin melewati anggaran 16 core; kapasitas berlebih hanya menambah biaya."
+    feedback_pass: "Ukuran mesin masih dalam anggaran."
+
+hints:
+  - {tier: 1, text: "Bandingkan grafik utilisasi database dengan latency: keduanya naik bersamaan saat promo mulai."}
+  - {tier: 2, text: "Perhatikan seberapa penuh kapasitas pengolah database dibanding pekerjaan yang datang tiap detik, dan apakah ada permintaan yang antre."}
+  - {tier: 3, text: "Kebutuhan kapasitas kira-kira laju permintaan dikali lama satu query dalam detik. Kapasitas harus berada di atas kebutuhan itu dengan ruang sisa, tetapi tidak jauh melewati anggaran."}
+
+reference_solution:
+  - {node: db, param: cores, value: 12}
+
+wrong_answers:
+  - edits: [{node: db, param: cores, value: 4}]
+    reason: "Empat core jauh di bawah kebutuhan puncak, jadi CPU jenuh, permintaan antre, dan latency serta error naik."
+  - edits: [{node: db, param: cores, value: 8}]
+    reason: "Delapan core hanya sedikit di atas kebutuhan puncak, jadi utilisasi sekitar 82% dan tidak ada ruang untuk lonjakan."
+  - edits: [{node: db, param: cores, value: 64}]
+    brute_force: true
+    reason: "Enam puluh empat core melewati anggaran 16 core dan hampir seluruhnya menganggur, jadi biayanya terbuang."
+
+debrief: >
+  Saat puncak, 150 permintaan per detik dengan rata-rata lama query 0,8 × 40 + 0,2 × 60 = 44 ms
+  membutuhkan sekitar 6,6 core bekerja bersamaan. Mesin 4 core jenuh: utilisasi mencapai batas, permintaan antre,
+  lalu latency dan error naik. Di 8 core permintaan terlayani, tetapi utilisasi sekitar 82% dan lonjakan kecil
+  langsung membentuk antrean. Agar utilisasi di bawah 70%, kebutuhan 6,6 core perlu kapasitas minimal
+  sekitar 9,4 core, jadi 10 ke atas. Angka 70% hanyalah petunjuk, bukan batas keras. Mesin 64 core melewati
+  anggaran dan hanya terpakai sekitar 10%. Pola yang sama berlaku di sistem nyata: baca utilisasi dan
+  antrean dulu, hitung kapasitas dari kebutuhan, lalu pilih ukuran satu atau dua tingkat di atasnya,
+  karena harga per ukuran naik sebanding.
+
+sources: [gregg-use-method, aws-ec2-price-list-us-east-1, aws-docs-ec2-general-purpose-specs]
