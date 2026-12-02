@@ -28,4 +28,7 @@ Human quality control over agent-reviewed content. The agent prepares the sample
 
 ## Notes
 
-(Filled in during the work.)
+Sample list (agent-prepared):
+
+- Unit 0 (P1-048, drawn at random on 2026-12-02): `connection-pooling`, `basic-monitoring` (content in `content/concepts/<id>/`).
+- Other units: to be added by their epics.

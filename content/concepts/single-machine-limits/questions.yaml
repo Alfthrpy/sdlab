@@ -1,0 +1,143 @@
+questions:
+  - id: single-machine-limits-q01
+    type: mcq
+    difficulty: 2
+    objective: 1
+    prompt: "Saat promo, checkout toko lambat. Aplikasi dan PostgreSQL berbagi satu mesin. Datanya: CPU sibuk 35% dengan antrean kosong, memori tanpa swapping, disk sibuk 99% dengan antrean tunggu panjang, dan 4 dari 10 koneksi database terpakai tanpa request yang menunggu. Resource mana yang menjadi bottleneck?"
+    options:
+      - "CPU, karena toko yang lambat paling sering berarti prosesor mesin kurang kuat"
+      - "Disk, karena sibuk hampir penuh dan ada antrean yang panjang"
+      - "Memori, karena aplikasi dan database berbagi mesin yang sama dan berebut"
+      - "Koneksi, karena sebagian koneksi database sudah terpakai aplikasi"
+    answer: 1
+    explanation: "Hanya disk yang menunjukkan utilization tinggi bersama saturation (antrean). Resource lain longgar dan tanpa antrean, jadi CPU (pilihan pertama) bisa dicoret dari tersangka walau toko memang terasa lambat."
+    sources: [gregg-use-method]
+
+  - id: single-machine-limits-q02
+    type: match
+    difficulty: 1
+    objective: 1
+    prompt: "Cocokkan tiap resource di satu mesin dengan tanda saturation-nya."
+    pairs:
+      - ["CPU", "Panjang antrean proses yang menunggu giliran prosesor"]
+      - ["Memori", "Paging atau swapping ke disk"]
+      - ["Disk", "Panjang antrean permintaan I/O yang menunggu perangkat"]
+      - ["Pool koneksi database", "Jumlah request yang menunggu koneksi"]
+    explanation: "Saturation berarti ada pekerjaan yang menunggu karena resource tidak sanggup melayaninya sekarang, jadi bentuknya antrean atau pengganti antrean. Kesalahan umum adalah memakai persentase sibuk (utilization) sebagai tanda saturation."
+    sources: [gregg-use-method]
+    targets_misconception: low-utilization-is-safe
+
+  - id: single-machine-limits-q03
+    type: mcq
+    difficulty: 2
+    objective: 1
+    prompt: "Pembeli melapor checkout tersendat. CPU toko 30%, disk 10%, dan memori bebas masih banyak. Di pool database, 10 dari 10 koneksi sedang dipakai dan puluhan request menunggu giliran. Bacaan mana yang paling tepat?"
+    options:
+      - "Koneksi, karena pool-nya penuh dan ada pekerjaan yang antre"
+      - "CPU, karena request yang lambat pada akhirnya selalu butuh prosesor mesin"
+      - "Disk, karena setiap koneksi database pada akhirnya menulis data ke disk"
+      - "Tidak ada bottleneck, karena CPU, disk, dan memori semuanya di bawah 50%"
+    answer: 0
+    explanation: "Pool koneksi bisa dibaca dengan USE: utilization penuh dan ada saturation berupa request yang menunggu. Menyimpulkan tidak ada bottleneck (pilihan terakhir) keliru karena koneksi adalah resource juga, dengan batas dan biaya memori serta proses di mesin yang sama."
+    sources: [gregg-use-method, pg-docs-kernel-resources]
+    targets_misconception: connections-are-just-a-counter
+
+  - id: single-machine-limits-q04
+    type: estimate
+    difficulty: 2
+    objective: 2
+    prompt: "CPU sebuah mesin dicek tiap detik selama 5 menit (300 detik). Selama 20 detik CPU sibuk 100%, dan selama 280 detik sisanya sibuk 40% (angka contoh). Berapa persen utilization rata-rata selama 5 menit itu?"
+    unit: "%"
+    answer:
+      min: 43
+      max: 45
+    explanation: "Rata-ratanya (20 × 100 + 280 × 40) / 300 = 44%. Merata-ratakan 100 dan 40 begitu saja memberi 70%, padahal 20 detik di 100% hampir tak terlihat dalam angka 44% itu, yang menunjukkan kenapa rata-rata panjang bisa menyembunyikan saturation."
+    own_computation: true
+    targets_misconception: low-utilization-is-safe
+
+  - id: single-machine-limits-q05
+    type: mcq
+    difficulty: 3
+    objective: 2
+    prompt: "Grafik CPU toko dengan rata-rata lima menit menunjukkan sekitar 60%. Pembeli tetap melapor checkout kadang tersendat beberapa detik, dan CPU kadang terasa penuh sebentar. Langkah mana yang paling tepat?"
+    options:
+      - "Anggap CPU aman, karena rata-rata lima menit 60% masih jauh di bawah batas 100%"
+      - "Naikkan mesin dua tingkat sekarang, karena rata-rata tidak bisa dipercaya untuk keputusan"
+      - "Lihat antrean CPU dan rata-rata per detik, karena lonjakan singkat tertutup"
+      - "Periksa memori dulu, karena CPU yang rendah berarti masalahnya pasti di resource lain"
+    answer: 2
+    explanation: "Rata-rata panjang bisa menutupi CPU yang penuh beberapa detik, dan saturation (antrean) menunjukkannya lebih langsung. Menaikkan mesin dua tingkat (pilihan kedua) belum punya bukti bahwa CPU memang bottleneck."
+    sources: [gregg-use-method]
+    targets_misconception: low-utilization-is-safe
+
+  - id: single-machine-limits-q06
+    type: order
+    difficulty: 2
+    objective: 2
+    prompt: "Susun langkah menyelidiki bottleneck dengan USE method pada satu mesin, dari yang pertama sampai terakhir."
+    options:
+      - "Periksa error, utilization, dan saturation untuk tiap resource"
+      - "Putuskan apakah beban dikurangi atau resource itu ditingkatkan"
+      - "Tulis daftar semua resource mesin"
+      - "Catat resource yang mencurigakan sebagai kandidat bottleneck"
+    answer: [2, 0, 3, 1]
+    explanation: "Daftar resource dibuat lebih dulu supaya tidak ada yang terlewat, lalu tiap resource diperiksa dan temuannya dicatat sebagai kandidat. Keputusan datang terakhir, setelah semua resource diperiksa dan kandidatnya tercatat."
+    sources: [gregg-use-method]
+
+  - id: single-machine-limits-q07
+    type: estimate
+    difficulty: 2
+    objective: 3
+    prompt: "Toko memakai mesin 8 vCPU dengan CPU puncak 52%. Beban puncak diperkirakan naik tiga kali. Kamu berencana pindah ke mesin 32 vCPU. Anggap pemakaian CPU naik sebanding beban dan kapasitas sebanding jumlah vCPU. Berapa persen CPU puncak di mesin baru?"
+    unit: "%"
+    answer:
+      min: 38
+      max: 40
+    explanation: "Beban baru setara 52 × 3 = 156% dari mesin lama, dan kapasitas baru 4 kali lebih besar, jadi 156 / 4 = 39%. Berhenti di 156% berarti lupa membagi dengan kapasitas baru, dan hasilnya tampak seperti mesin yang kelebihan beban."
+    own_computation: true
+
+  - id: single-machine-limits-q08
+    type: mcq
+    difficulty: 3
+    objective: 3
+    prompt: "Database toko berjalan di mesin 16 vCPU dengan CPU puncak sekitar 60%, sedangkan disk dan memori lega. Beban diperkirakan naik dua kali dalam enam bulan. Di keluarga tipe yang dipakai, harga naik sebanding ukuran dan tersedia tipe sampai ratusan vCPU. Keputusan mana yang paling masuk akal?"
+    options:
+      - "Pecah database ke beberapa mesin sekarang, karena satu mesin akan segera mentok nanti"
+      - "Tunggu sampai CPU lebih dari 90%, karena baru saat itu perlu bertindak"
+      - "Pilih tipe 128 vCPU sekarang, karena sekali beli tidak perlu dicek lagi"
+      - "Pindah ke tipe 32 vCPU, karena CPU kira-kira 60% lagi dengan biaya dua kali"
+    answer: 3
+    explanation: "Dua kali beban pada 32 vCPU memberi CPU sekitar 60% lagi, plafon tipe masih jauh, dan biayanya dua kali, jadi vertical scaling cukup. Memecah database sekarang (pilihan pertama) menambah kerumitan padahal plafon satu mesin jauh di atas kebutuhan ini."
+    sources: [aws-ec2-price-list-us-east-1, aws-docs-ec2-general-purpose-specs, gregg-use-method]
+    targets_misconception: ceiling-is-low
+
+  - id: single-machine-limits-q09
+    type: multi
+    difficulty: 2
+    objective: 3
+    prompt: "Pilih dua keadaan yang menunjukkan bahwa mesin yang lebih besar saja belum cukup untuk toko."
+    options:
+      - "Toko harus tetap menerima pesanan walaupun satu mesin mati"
+      - "CPU puncak 65% dan tipe satu tingkat di atasnya berharga dua kali lipat"
+      - "Kebutuhan CPU hasil proyeksi hampir sama dengan tipe terbesar yang tersedia"
+      - "Memori mesin terpakai 50% dan tidak ada swapping"
+      - "Tim baru saja memastikan bahwa bottleneck-nya adalah CPU"
+    answer: [0, 2]
+    explanation: "Satu mesin, sebesar apa pun, tetap satu titik kegagalan, dan plafon ukuran memang ada. Keadaan lain (pilihan kedua, keempat, dan kelima) menunjukkan ruang untuk naik satu tingkat atau tidak menyangkut batas mesin sama sekali."
+    sources: [aws-startups-scaling-part1-primer, aws-docs-ec2-memory-optimized-specs]
+    targets_misconception: big-machine-no-downside
+
+  - id: single-machine-limits-q10
+    type: mcq
+    difficulty: 2
+    objective: 3
+    prompt: "Toko naik dari mesin 4 vCPU ke 16 vCPU, tetapi halaman pesanan tetap lambat. CPU hanya 30% tanpa antrean, memori dan disk lega, 4 dari 10 koneksi terpakai tanpa antrean, dan satu query ke tabel pesanan makan 3 detik. Kenapa mesin yang lebih besar tidak menolong?"
+    options:
+      - "Query itu menunggu koneksi database, jadi pool-nya yang perlu diperbesar dulu"
+      - "Tidak ada resource mesin yang penuh, jadi ukuran mesin tidak mempercepat query itu"
+      - "Perlu tipe yang lebih besar lagi, karena kenaikan pertama belum cukup jauh dari kebutuhan toko"
+      - "Perlu mesin kedua, karena satu mesin tidak bisa menjalankan aplikasi dan database sekaligus dengan baik"
+    answer: 1
+    explanation: "Data USE tidak menunjukkan resource yang penuh, jadi lambatnya berasal dari hal lain seperti satu query yang tidak efisien. Tipe yang lebih besar lagi (pilihan ketiga) hanya menambah biaya tanpa mengubah penyebabnya."
+    sources: [gregg-use-method]
+    targets_misconception: bigger-machine-fixes-everything

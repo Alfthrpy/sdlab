@@ -1,0 +1,128 @@
+questions:
+  - id: connection-pooling-q01
+    type: mcq
+    difficulty: 1
+    objective: 1
+    prompt: "Sebuah aplikasi membuka koneksi baru ke PostgreSQL di awal setiap request dan menutupnya di akhir. Query-nya cepat, tetapi tiap request tetap terasa lambat saat trafik naik. Penjelasan mana yang paling tepat?"
+    options:
+      - "Membuka koneksi hampir tanpa biaya, jadi lambatnya berasal dari query sesudah koneksi terbuka"
+      - "Koneksi yang dibuka terlalu sering membuat database mengantre, jadi lambatnya datang dari antrean di database"
+      - "Tiap koneksi baru membayar ulang TLS, latensi jaringan, dan proses server, jadi lambatnya datang dari biaya pembukaan"
+      - "Server menolak koneksi baru karena melewati `max_connections`, jadi lambatnya datang dari penolakan itu"
+    answer: 2
+    explanation: "Biaya koneksi baru terdiri dari TLS, latensi jaringan, dan kerja PostgreSQL, dan biaya itu terulang di tiap request kalau koneksi tidak dipakai ulang. Anggapan bahwa membuka koneksi hampir gratis (pilihan pertama) keliru."
+    sources: [freund-connection-scalability-2020, pg-docs-connect-estab]
+    targets_misconception: new-connection-is-cheap
+
+  - id: connection-pooling-q02
+    type: multi
+    difficulty: 2
+    objective: 1
+    prompt: "Pilih dua hal yang dibayar setiap kali membuka koneksi baru ke PostgreSQL, tetapi tidak dibayar lagi saat meminjam koneksi yang sudah ada dari pool."
+    options:
+      - "Pembuatan satu proses khusus di sisi server untuk koneksi itu"
+      - "Antrean menunggu giliran ketika semua koneksi sedang dipakai"
+      - "Latensi jaringan untuk membuka koneksi, ditambah TLS bila dipakai"
+      - "Eksekusi query SQL itu sendiri"
+      - "Penulisan data hasil query ke disk di server"
+    answer: [0, 2]
+    explanation: "Proses server, latensi jaringan, dan TLS adalah biaya pembukaan koneksi, dan pool menghindarinya dengan memakai ulang koneksi. Antrean (pilihan kedua) justru harga yang muncul dengan adanya pool, dan eksekusi query serta penulisan datanya tetap terjadi di kedua cara."
+    sources: [pg-docs-connect-estab, freund-connection-scalability-2020, brandur-postgres-connections-2018]
+    targets_misconception: new-connection-is-cheap
+
+  - id: connection-pooling-q03
+    type: estimate
+    difficulty: 2
+    objective: 2
+    prompt: "Sebuah API menerima puncak 120 RPS. Tiap request memegang satu koneksi database selama rata-rata 25 ms (angka contoh). Berapa rata-rata koneksi yang terpakai bersamaan saat puncak?"
+    unit: "koneksi"
+    answer:
+      min: 2.9
+      max: 3.1
+    explanation: "Koneksi terpakai rata-rata = RPS dikali lama pegang dalam detik: 120 × 0,025 = 3. Kalau 25 ms tidak diubah ke detik, hasilnya 3.000, dan membagi 120 dengan 0,025 memberi 4.800."
+    sources: [brooker-telling-stories-littles-law]
+
+  - id: connection-pooling-q04
+    type: mcq
+    difficulty: 3
+    objective: 2
+    prompt: "Aplikasi berjalan sebagai 4 proses, dan tiap proses punya pool 20 koneksi. PostgreSQL memakai `max_connections` 100 dengan 3 slot cadangan superuser. Saat deploy bertahap, 4 proses baru menyala sebelum 4 proses lama berhenti (angka contoh). Mana penilaian yang paling tepat?"
+    options:
+      - "Aman, karena 4 × 20 = 80 masih di bawah 97 slot yang tersedia untuk aplikasi"
+      - "Berisiko, karena saat deploy 8 pool × 20 = 160 koneksi bisa melewati 97 slot"
+      - "Aman, karena batas 97 slot dihitung per proses, jadi 20 koneksi tiap proses muat"
+      - "Berisiko, karena pool aplikasi hanya boleh memakai separuh slot, jadi 80 pun sudah terlalu besar"
+    answer: 1
+    explanation: "Total koneksi adalah ukuran pool dikali jumlah proses yang hidup, dan saat deploy jumlah itu bisa berlipat. Menghitung 4 × 20 saja (pilihan pertama) melewatkan masa tumpang tindih itu, dan batas 97 slot berlaku untuk seluruh server, bukan per proses."
+    sources: [brandur-postgres-connections-2018, pg-docs-connections]
+    targets_misconception: one-pool-one-limit
+
+  - id: connection-pooling-q05
+    type: mcq
+    difficulty: 2
+    objective: 2
+    prompt: "Rumus 2 × core + disk memberi angka 12 untuk pool sebuah toko (angka contoh). Apa langkah berikutnya yang paling tepat?"
+    options:
+      - "Pasang 12 sebagai angka final, karena rumus itu dihitung langsung dari hardware database"
+      - "Naikkan jadi 100 sebagai pengaman, karena pool besar tidak merugikan selama batas server cukup"
+      - "Samakan dengan jumlah pengguna yang aktif bersamaan, karena tiap pengguna butuh satu koneksi"
+      - "Coba beberapa ukuran di sekitar 12 dengan beban mirip produksi, karena angka itu masih perlu dibuktikan dengan pengukuran"
+    answer: 3
+    explanation: "Rumus itu hanya titik awal, jadi angkanya divalidasi dengan uji beban di sekitarnya. Menaikkan ke 100 (pilihan kedua) keliru karena throughput turun setelah database jenuh."
+    sources: [hikaricp-about-pool-sizing, pg-wiki-number-of-connections]
+    targets_misconception: bigger-pool-faster
+
+  - id: connection-pooling-q06
+    type: mcq
+    difficulty: 1
+    objective: 3
+    prompt: "Saat promo, log aplikasi penuh pesan ini: `could not obtain a database connection within 5 seconds (the max pool size is currently 5)`. Apa arti pesan itu?"
+    options:
+      - "Semua koneksi di pool sedang dipinjam, dan request menunggu sampai batas waktunya lewat"
+      - "PostgreSQL menolak koneksi baru dari aplikasi karena `max_connections` server sudah penuh"
+      - "Database sedang mati, sehingga tidak ada satu pun koneksi yang bisa dibuka dari aplikasi"
+      - "Sebuah query berjalan lebih dari 5 detik, lalu dibatalkan sendiri oleh database"
+    answer: 0
+    explanation: "Pesan itu muncul ketika pool habis: request menunggu koneksi lalu error setelah batas waktu. Pilihan kedua keliru karena pesan itu menyebut ukuran pool aplikasi, bukan batas server."
+    sources: [heroku-concurrency-database-connections]
+
+  - id: connection-pooling-q07
+    type: mcq
+    difficulty: 2
+    objective: 3
+    prompt: "Saat lonjakan, dasbor pool menunjukkan request yang menunggu terus bertambah, dan tiap koneksi dipegang rata-rata 3 detik padahal biasanya 50 ms (angka contoh). Apa langkah pertama yang paling masuk akal?"
+    options:
+      - "Naikkan ukuran pool beberapa kali lipat, karena antrean menunjukkan koneksi yang tersedia kurang"
+      - "Tambah proses aplikasi, karena tiap proses baru membawa pool sendiri yang ikut melayani antrean"
+      - "Cari query lambat atau koneksi yang tidak dikembalikan, karena koneksi dipegang terlalu lama"
+      - "Pasang pooler terpisah di depan database, karena pooler menahan antrean menggantikan pool aplikasi"
+    answer: 2
+    explanation: "Koneksi yang dipegang jauh lebih lama dari biasanya menunjuk ke query lambat atau koneksi yang tidak dikembalikan. Menambah pool (pilihan pertama) tidak menyelesaikan penyebabnya dan bisa memperberat database yang sudah lambat."
+    sources: [pgbouncer-usage, hikaricp-wiki-dropwizard-metrics]
+    targets_misconception: waiting-means-add-connections
+
+  - id: connection-pooling-q08
+    type: match
+    difficulty: 2
+    objective: 3
+    prompt: "Cocokkan gejala pada pool dengan tafsirannya yang paling mungkin."
+    pairs:
+      - ["Antrean terus tumbuh, padahal tiap koneksi dipegang sebentar", "Pool terlalu kecil untuk laju request"]
+      - ["Antrean terus tumbuh, dan tiap koneksi dipegang jauh lebih lama dari biasanya", "Ada query lambat atau koneksi yang tidak dikembalikan"]
+      - ["Sesekali ada request menunggu beberapa milidetik saat lonjakan, tanpa error", "Perilaku wajar dari pool yang sengaja dibuat kecil"]
+    explanation: "Lama pegang membedakan pool yang kekecilan dari server yang lambat atau koneksi yang bocor. Menunggu sebentar tanpa error bukan gejala masalah, jadi pasangan terakhir tidak perlu tindakan, dan salah kaprah yang umum adalah langsung menaikkan pool."
+    sources: [pgbouncer-usage, hikaricp-wiki-dropwizard-metrics]
+    targets_misconception: waiting-means-add-connections
+
+  - id: connection-pooling-q09
+    type: estimate
+    difficulty: 2
+    objective: 2
+    prompt: "Sebuah toko melayani sekitar 400 pengguna aktif bersamaan. Databasenya punya 12 core dan 6 disk, dan aplikasi berjalan sebagai 6 proses dengan ukuran pool yang sama. Jika total semua pool mengikuti titik awal 2 × core + disk, berapa koneksi per proses? (angka contoh)"
+    unit: "koneksi per proses"
+    answer:
+      min: 4.9
+      max: 5.1
+    explanation: "Total titik awal 2 × 12 + 6 = 30, dibagi 6 proses menjadi 5 per proses. Jumlah pengguna tidak ikut dihitung. Kesalahan umum: tidak membagi (30), menjumlahkan core dan disk saja (18 total, 3 per proses), atau mengalikan dua pada core dan disk (36 total, 6 per proses)."
+    sources: [pg-wiki-number-of-connections]
+    targets_misconception: pool-size-equals-users

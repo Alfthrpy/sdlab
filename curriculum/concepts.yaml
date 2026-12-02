@@ -42,7 +42,7 @@ concepts:
       - Bisa memilih kolom yang layak diberi index untuk sebuah query yang lambat
       - Bisa menjelaskan biaya index pada operasi tulis
     sources: [pg-docs-indexes-intro, pg-docs-using-explain, use-the-index-luke, mysql-84-optimization-indexes]
-    status: planned
+    status: review
     formats: [lesson, quiz, lab]
 
   - id: connection-pooling
@@ -54,7 +54,7 @@ concepts:
       - Bisa menghitung ukuran pool yang masuk akal dari jumlah core, beban query, dan batas koneksi database, lalu memvalidasinya dengan pengukuran
       - Bisa mendiagnosis gejala pool yang habis (request menunggu koneksi)
     sources: [pg-docs-connections, pg-wiki-number-of-connections, hikaricp-about-pool-sizing, pgbouncer-features, pg-docs-connect-estab, brandur-postgres-connections-2018, freund-connection-scalability-2020, heroku-concurrency-database-connections, brooker-telling-stories-littles-law, pgbouncer-usage, pgbouncer-config, hikaricp-readme, hikaricp-wiki-dropwizard-metrics]
-    status: planned
+    status: review
     formats: [lesson, quiz, lab]
 
   - id: backup-recovery
@@ -66,7 +66,7 @@ concepts:
       - Bisa menentukan frekuensi backup dari batas kehilangan data (RPO) dan waktu pemulihan (RTO) yang diterima
       - Bisa menjelaskan mengapa backup yang belum pernah di-restore belum bisa dianggap aman
     sources: [pg-docs-backup-restore, mysql-84-backup-recovery, atlassian-pir-april-2022, google-sre-book-data-integrity-ch26]
-    status: planned
+    status: review
     formats: [lesson, quiz]
 
   - id: simple-deploys
@@ -78,7 +78,7 @@ concepts:
       - Bisa menjelaskan mengapa deploy langsung ke satu server menyebabkan downtime singkat dan bagaimana menguranginya
       - Bisa memisahkan konfigurasi dari kode sesuai prinsip twelve-factor
     sources: [twelve-factor-app, systemd-service-man, fowler-bluegreen-deployment, capistrano-docs-rollbacks]
-    status: planned
+    status: review
     formats: [lesson, quiz]
 
   - id: basic-monitoring
@@ -90,7 +90,7 @@ concepts:
       - Bisa memilih metrik minimum untuk memantau sebuah service (rate, error, duration)
       - Bisa membedakan health check yang hanya menjawab "proses hidup" dari yang memeriksa dependency
     sources: [google-sre-book-monitoring-ch6, prometheus-instrumentation-practices, aws-builders-implementing-health-checks, pg-docs-monitoring-stats, owasp-logging-cheat-sheet, grafana-red-method]
-    status: planned
+    status: review
     formats: [lesson, quiz]
 
   - id: single-machine-limits
@@ -102,7 +102,7 @@ concepts:
       - Bisa menerapkan USE method (utilization, saturation, errors) pada satu resource
       - Bisa memutuskan apakah menaikkan spesifikasi mesin (vertical scaling) cukup, dari data utilisasi per resource dan batas harga atau spesifikasi mesin terbesar yang tersedia
     sources: [gregg-use-method, pg-docs-kernel-resources, craver-stack-overflow-architecture-2016, aws-startups-scaling-part1-primer, aws-docs-ec2-memory-optimized-specs, aws-docs-ec2-general-purpose-specs, aws-ec2-price-list-us-east-1]
-    status: planned
+    status: review
     formats: [lesson, quiz, lab]
 
   # ------------------------------------------------------------------ Unit 1: Foundations
