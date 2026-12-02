@@ -6,9 +6,9 @@ questions:
     prompt: "Beberapa pembeli mengeluh checkout gagal sejak sore. Kamu ingin tahu apakah gagalnya terjadi di sebagian kecil request atau di hampir semua request, dan sejak jam berapa. Mana yang paling cepat memberi jawaban itu?"
     options:
       - "Membaca log satu request yang gagal, karena isinya paling rinci untuk request itu"
-      - "Melihat grafik persentase request checkout yang gagal per menit, karena angkanya dihitung terus sepanjang sore"
+      - "Melihat grafik persentase request checkout yang gagal per menit, karena angkanya terus dihitung"
       - "Memanggil `/health` dari monitor, karena ia melaporkan status service saat ini"
-      - "Membaca kode handler checkout, karena logikanya menentukan kapan error muncul"
+      - "Mengecek CPU mesin, karena beban tinggi biasanya muncul bersama error"
     answer: 1
     explanation: "Metric dihitung terus-menerus, jadi grafiknya menunjukkan seberapa besar masalahnya dan kapan mulai. Log (A) menjelaskan sebab satu request, tetapi tidak memberi tahu apakah itu terjadi sekali atau di tiap request."
     sources: [prometheus-instrumentation-practices]
@@ -60,11 +60,11 @@ questions:
     objective: 2
     prompt: "Kamu hanya sempat memasang dua alert pertama untuk toko, dan ingin alert itu mewakili yang dirasakan pembeli. Dua metric mana yang paling tepat?"
     options:
-      - "Persentase request yang gagal"
-      - "Lama request, dilihat dari sebarannya"
-      - "Ukuran folder log di disk"
-      - "Pemakaian memori mesin"
-      - "Jumlah koneksi database yang terbuka"
+      - "Persentase request yang gagal, dilihat per menit"
+      - "Lama request, dilihat dari sebarannya per menit"
+      - "Pemakaian CPU mesin, dilihat per menit"
+      - "Pemakaian memori mesin, dilihat per menit"
+      - "Jumlah koneksi database yang terbuka, dilihat per menit"
     answer: [0, 1]
     explanation: "Error dan duration adalah dua dari tiga metric RED, dan keduanya langsung dirasakan pembeli. Ukuran log, memori, dan koneksi adalah angka mesin atau penyebab yang mungkin, lebih cocok untuk melacak sebab setelah gejalanya muncul."
     sources: [grafana-red-method, google-sre-book-monitoring-ch6]
@@ -76,10 +76,10 @@ questions:
     objective: 3
     prompt: "`/health` toko hanya membalas 200 selama proses aplikasi berjalan. Database mati, checkout gagal, tetapi monitor tetap hijau. Perubahan mana yang membuat check ini menangkap masalah itu?"
     options:
-      - "Endpoint menjalankan query ringan ke database dan membalas error kalau gagal, supaya kegagalan database ikut terdeteksi"
-      - "Monitor memanggil `/health` tiap 5 detik, bukan tiap menit, supaya lebih cepat terlihat"
-      - "Endpoint dibuat tanpa logika sama sekali, supaya selalu membalas lebih cepat"
-      - "Body respons ditambah nomor versi aplikasi dan waktu mulai jalan, supaya versi yang aktif terlihat"
+      - "Endpoint menjalankan query ringan ke database dan membalas error kalau query itu gagal"
+      - "Monitor memanggil `/health` tiap 5 detik, bukan tiap menit, supaya database yang mati lebih cepat terlihat"
+      - "Endpoint membalas 200 hanya jika port aplikasi terbuka, supaya masalah database ikut tertangkap"
+      - "Endpoint mengembalikan status database yang dicatat saat aplikasi start, supaya database tidak terbebani"
     answer: 0
     explanation: "Check yang hanya memeriksa proses tidak tahu apakah database bisa dijangkau, jadi ia perlu menguji dependency itu langsung. Memanggil lebih sering (B) hanya membuat jawaban yang sama datang lebih cepat."
     sources: [aws-builders-implementing-health-checks]
@@ -93,8 +93,8 @@ questions:
     options:
       - "Aplikasi di-restart terus, tetapi checkout tetap gagal karena database yang rusak tidak ikut pulih"
       - "Checkout pulih lebih cepat, karena restart membuka ulang koneksi dan database ikut hidup kembali"
-      - "Monitor berhenti me-restart sendiri, karena check yang merah berarti proses aplikasinya sudah mati"
-      - "Tidak ada akibat, karena dependency check tidak pernah dipakai untuk tindakan otomatis"
+      - "Database ikut di-restart oleh monitor, karena monitor tahu dependency mana yang gagal"
+      - "Aplikasi aman, karena restart memindahkan checkout ke mesin lain yang masih sehat"
     answer: 0
     explanation: "Restart hanya menyentuh aplikasi, sedangkan yang mati adalah database, sehingga check tetap merah dan restart berulang tanpa hasil. Karena itu hasil dependency check lebih cocok dipakai untuk memberi tahu manusia."
     sources: [aws-builders-implementing-health-checks]
