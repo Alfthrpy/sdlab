@@ -8,7 +8,7 @@ sources:
   - pg-docs-monitoring-stats
   - owasp-logging-cheat-sheet
   - grafana-red-method
-status: draft
+status: review
 ---
 
 Log, metric, dan health check menjawab tiga pertanyaan berbeda tentang satu masalah: apa yang terjadi, seberapa sering, dan apakah service bisa dipakai sekarang.
@@ -17,11 +17,11 @@ Log, metric, dan health check menjawab tiga pertanyaan berbeda tentang satu masa
 
 Misalkan toko online dari lesson sebelumnya, dengan satu aplikasi dan satu database di satu mesin, mulai gagal di halaman checkout pukul 14.05. Kamu perlu tahu apa yang rusak, seberapa parah, dan apakah sudah pulih.
 
-*Log* adalah catatan satu kejadian: kapan, apa, dan pada request mana. Contohnya `14:05:12 req=a81f checkout gagal: koneksi database ditolak`. Beri tiap request satu id supaya barisnya bisa dilacak. Jangan catat password, token, atau data kartu.[^owasp-logging-cheat-sheet] Satu baris memberi sebab untuk satu request, tetapi tidak memberi tahu apakah itu terjadi sekali atau di setiap request.
+*Log* adalah catatan satu kejadian: kapan, apa, dan pada request mana. Contohnya `14:05:12 req=a81f checkout gagal: koneksi database ditolak`. Beri tiap request satu id supaya barisnya bisa dilacak.[^owasp-logging-cheat-sheet] Jangan catat password, token, atau data kartu.[^owasp-logging-cheat-sheet] Satu baris memberi sebab untuk satu request, tetapi tidak memberi tahu apakah itu terjadi sekali atau di setiap request.
 
 *Metric* adalah angka yang dihitung terus-menerus dan bisa digrafikkan. Ia menjawab seberapa sering dan sejak kapan, hal yang tidak dijawab satu baris log.[^prometheus-instrumentation-practices] Grafik request gagal menunjukkan 0% sampai 14.05, lalu 40%. Sekarang kamu tahu skalanya dan kapan mulainya, jadi kamu bisa memeriksa apa yang berubah sekitar jam itu.
 
-*Health check* adalah alamat seperti `/health` yang dipanggil program pemantau (monitor) tiap menit. Ia hanya menjawab satu hal: sehat atau tidak, saat ini. Ia tidak menjelaskan sebab dan tidak menyimpan riwayat.[^aws-builders-implementing-health-checks]
+*Health check* adalah alamat seperti `/health` yang dipanggil program pemantau (monitor) tiap menit. Ia hanya menjawab satu hal: sehat atau tidak, saat ini.[^aws-builders-implementing-health-checks] Ia tidak menjelaskan sebab dan tidak menyimpan riwayat.
 
 ## Metric minimum: rate, error, duration
 
@@ -45,7 +45,7 @@ Untuk toko kecil, satu dashboard (halaman grafik) dengan tiga metric RED, log de
 
 ## Lebih dalam
 
-RED setara tiga dari empat golden signals Google: traffic sama dengan rate, latency sama dengan duration, ditambah saturation.[^grafana-red-method] Saturation adalah seberapa penuh resource yang paling terbatas.[^google-sre-book-monitoring-ch6] Untuk service yang melayani request, Prometheus menyarankan jumlah query, jumlah error, dan latency.[^prometheus-instrumentation-practices]
+RED setara tiga dari empat golden signals Google: traffic sama dengan rate, latency sama dengan duration, ditambah saturation.[^grafana-red-method] Saturation adalah seberapa penuh resource yang paling terbatas.[^google-sre-book-monitoring-ch6] Untuk service yang melayani request, metric kuncinya adalah jumlah query, jumlah error, dan latency.[^prometheus-instrumentation-practices]
 
 Pisahkan latency request sukses dari yang gagal, karena error yang cepat membuat rata-rata tampak bagus.[^google-sre-book-monitoring-ch6] Error juga bukan hanya HTTP 500: halaman 200 berisi data salah tetap error, dan hitungan 500 di load balancer tidak menangkapnya; itu butuh tes menyeluruh dari sisi pengguna.[^google-sre-book-monitoring-ch6]
 

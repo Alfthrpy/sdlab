@@ -18,7 +18,7 @@ concept: basic-monitoring
 
 **Keyakinan keliru:** Semua sudah tercatat di log, jadi metric tidak perlu. Kalau ada masalah, tinggal baca lognya.
 
-**Kenapa keliru:** Satu baris log menceritakan apa yang terjadi satu kali. Counter di titik yang sama menceritakan seberapa sering dan sejak kapan.[^prometheus-instrumentation-practices] Counter itu murah, selalu menyala, dan langsung bisa digrafikkan, jadi kapan error mulai naik terlihat sekali lihat tanpa menghitung baris log.
+**Kenapa keliru:** Satu baris log menceritakan apa yang terjadi satu kali. Counter di titik yang sama menceritakan seberapa sering dan sejak kapan.[^prometheus-instrumentation-practices] Counter (angka yang naik setiap kejadian) selalu menyala dan langsung bisa digrafikkan, jadi kapan error mulai naik terlihat sekali lihat tanpa menghitung baris log.
 
 ## monitor-server-resources-only
 

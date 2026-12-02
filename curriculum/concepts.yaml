@@ -90,7 +90,7 @@ concepts:
       - Bisa memilih metrik minimum untuk memantau sebuah service (rate, error, duration)
       - Bisa membedakan health check yang hanya menjawab "proses hidup" dari yang memeriksa dependency
     sources: [google-sre-book-monitoring-ch6, prometheus-instrumentation-practices, aws-builders-implementing-health-checks, pg-docs-monitoring-stats, owasp-logging-cheat-sheet, grafana-red-method]
-    status: planned
+    status: review
     formats: [lesson, quiz]
 
   - id: single-machine-limits
