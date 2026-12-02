@@ -23,17 +23,17 @@ Urutan deploy toko:
 4. Buka beberapa halaman toko dan periksa log.
 5. Kalau ada yang salah, arahkan `current` kembali ke release sebelumnya, lalu restart.[^capistrano-docs-rollbacks]
 
-Langkah 5 hanya mengembalikan kode. *Rollback* kode tidak membalik migration.[^capistrano-docs-rollbacks] Misalkan migration menghapus kolom `phone`, padahal kode lama masih membacanya. Kembali ke kode lama langsung error.
+Langkah 5 hanya mengembalikan kode. *Rollback* kode tidak membalik migration.[^capistrano-docs-rollbacks] Misalkan migration mengganti nama kolom `phone` menjadi `mobile`, padahal kode lama masih membaca `phone`. Kembali ke kode lama langsung error.
 
-Maka migration yang menghapus tidak boleh ikut deploy yang sama. Urutannya: tambah dulu kolom pengganti, deploy kode baru dengan lima langkah di atas, dan baru di deploy terpisah, setelah versi baru stabil, hapus `phone`.[^fowler-bluegreen-deployment] Dengan urutan ini rollback punya tempat kembali.
+Maka migration yang menghapus tidak boleh ikut deploy yang sama. Urutannya: tambah dulu kolom `mobile` (`phone` tetap ada), deploy kode baru yang membaca `mobile` dengan lima langkah di atas, dan baru di deploy terpisah, setelah versi baru stabil, hapus `phone`.[^fowler-bluegreen-deployment] Dengan urutan ini rollback punya tempat kembali.
 
 ## Tahap 2: kenapa toko mati sebentar?
 
 Aplikasi toko dijalankan dan diawasi oleh systemd, program pengelola proses di Linux. Restart lewat systemd berjalan sebagai stop lalu start.[^systemd-service-man] Di antara keduanya tidak ada proses yang menerima request, jadi request yang datang gagal. Misalkan restart makan beberapa detik pukul 23.00, saat toko hampir sepi. Kalau itu bisa diterima, restart langsung sudah cukup.
 
-Kalau tidak, ada dua cara mengecilkan celahnya. Pertama, kurangi dampaknya. Start cepat, dalam hitungan detik, memperkecil celah.[^twelve-factor-app] Berhenti rapi menjaga request yang sedang berjalan tidak terputus: SIGTERM adalah sinyal sistem operasi yang meminta proses berhenti, dan aplikasimu menanganinya dengan berhenti menerima koneksi baru, menyelesaikan request yang berjalan, lalu keluar.[^twelve-factor-app]
+Kalau tidak, ada dua cara mengurangi dampaknya. Pertama, perbaiki restart-nya. Start cepat, dalam hitungan detik, memperkecil celah.[^twelve-factor-app] Berhenti rapi menjaga request yang sedang berjalan tidak terputus. Caranya lewat SIGTERM, sinyal sistem operasi yang meminta proses berhenti: aplikasimu berhenti menerima koneksi baru, menyelesaikan request yang berjalan, lalu keluar.[^twelve-factor-app]
 
-Kedua, pakai *blue/green*: dua lingkungan produksi yang semirip mungkin. Yang satu melayani pembeli, yang lain menerima versi baru dan dites. Lalu router (pengalih request) mengarahkan semua request ke lingkungan baru. Rollback berarti mengalihkannya kembali.[^fowler-bluegreen-deployment] Di satu mesin, bentuknya dua salinan aplikasi di port berbeda dengan proxy (program di depan aplikasi yang meneruskan request) yang memilih salinan aktif, menggantikan restart di langkah 3.
+Kedua, pakai *blue/green*: dua lingkungan produksi yang semirip mungkin. Yang satu melayani pembeli, yang lain menerima versi baru dan dites. Lalu pengalih request (router) mengarahkan semua request ke lingkungan baru. Rollback berarti mengalihkannya kembali.[^fowler-bluegreen-deployment] Di satu mesin, bentuknya dua salinan aplikasi di port berbeda, dengan proxy (program di depan aplikasi yang meneruskan request) sebagai pengalihnya, menggantikan restart di langkah 3.
 
 Harganya: memori terpakai dua kali selama kedua salinan hidup, dan CPU ikut terpakai saat salinan baru start dan dites. Keduanya juga berbagi satu database, jadi aturan migration di Tahap 1 tetap berlaku.
 
