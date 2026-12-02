@@ -29,7 +29,7 @@ questions:
 
   - id: single-machine-limits-q03
     type: mcq
-    difficulty: 3
+    difficulty: 2
     objective: 1
     prompt: "Pembeli melapor checkout tersendat. CPU toko 30%, disk 10%, dan memori bebas masih banyak. Di pool database, 10 dari 10 koneksi sedang dipakai dan puluhan request menunggu giliran. Bacaan mana yang paling tepat?"
     options:
@@ -59,12 +59,12 @@ questions:
     type: mcq
     difficulty: 3
     objective: 2
-    prompt: "Grafik CPU toko dengan rata-rata lima menit menunjukkan sekitar 60%. Pembeli tetap melapor checkout kadang tersendat beberapa detik, dan saat itu antrean CPU terlihat sebentar-sebentar panjang. Langkah mana yang paling tepat?"
+    prompt: "Grafik CPU toko dengan rata-rata lima menit menunjukkan sekitar 60%. Pembeli tetap melapor checkout kadang tersendat beberapa detik, dan CPU kadang terasa penuh sebentar. Langkah mana yang paling tepat?"
     options:
-      - "Anggap CPU aman, karena rata-rata 60% masih jauh di bawah batas 100%"
+      - "Anggap CPU aman, karena rata-rata lima menit 60% masih jauh di bawah batas 100%"
       - "Naikkan mesin dua tingkat sekarang, karena rata-rata tidak bisa dipercaya untuk keputusan"
-      - "Lihat antrean CPU dan rata-rata per detik, karena lonjakan singkat tertutup rata-rata lima menit"
-      - "Periksa memori dulu, karena CPU yang rendah berarti masalahnya di resource lain"
+      - "Lihat antrean CPU dan rata-rata per detik, karena lonjakan singkat tertutup"
+      - "Periksa memori dulu, karena CPU yang rendah berarti masalahnya pasti di resource lain"
     answer: 2
     explanation: "Rata-rata panjang bisa menutupi CPU yang penuh beberapa detik, dan saturation (antrean) menunjukkannya lebih langsung. Menaikkan mesin dua tingkat (pilihan kedua) belum punya bukti bahwa CPU memang bottleneck."
     sources: [gregg-use-method]
@@ -77,11 +77,11 @@ questions:
     prompt: "Susun langkah menyelidiki bottleneck dengan USE method pada satu mesin, dari yang pertama sampai terakhir."
     options:
       - "Periksa error, utilization, dan saturation untuk tiap resource"
-      - "Putuskan apakah beban dikurangi atau resource ditingkatkan dan dituning"
+      - "Putuskan apakah beban dikurangi atau resource itu ditingkatkan"
       - "Tulis daftar semua resource mesin"
-      - "Catat tiap temuan sebagai kandidat bottleneck untuk diselidiki lebih lanjut"
+      - "Catat resource yang mencurigakan sebagai kandidat bottleneck"
     answer: [2, 0, 3, 1]
-    explanation: "Daftar resource dibuat lebih dulu supaya tidak ada yang terlewat, lalu tiap resource diperiksa dan temuannya dicatat sebagai kandidat. Keputusan datang terakhir, karena beberapa masalah bisa ada bersamaan."
+    explanation: "Daftar resource dibuat lebih dulu supaya tidak ada yang terlewat, lalu tiap resource diperiksa dan temuannya dicatat sebagai kandidat. Keputusan datang terakhir, setelah semua resource diperiksa dan kandidatnya tercatat."
     sources: [gregg-use-method]
 
   - id: single-machine-limits-q07
@@ -131,7 +131,7 @@ questions:
     type: mcq
     difficulty: 2
     objective: 3
-    prompt: "Toko naik dari mesin 4 vCPU ke 16 vCPU, tetapi halaman pesanan tetap lambat. CPU hanya 30% tanpa antrean, memori dan disk lega, dan satu query ke tabel pesanan makan 3 detik. Kenapa mesin yang lebih besar tidak menolong?"
+    prompt: "Toko naik dari mesin 4 vCPU ke 16 vCPU, tetapi halaman pesanan tetap lambat. CPU hanya 30% tanpa antrean, memori dan disk lega, 4 dari 10 koneksi terpakai tanpa antrean, dan satu query ke tabel pesanan makan 3 detik. Kenapa mesin yang lebih besar tidak menolong?"
     options:
       - "Query itu menunggu koneksi database, jadi pool-nya yang perlu diperbesar dulu"
       - "Tidak ada resource mesin yang penuh, jadi ukuran mesin tidak mempercepat query itu"

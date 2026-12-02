@@ -18,7 +18,7 @@ concept: single-machine-limits
 
 **Keyakinan keliru:** Selama toko lambat, naikkan saja spesifikasi mesin, pasti membaik.
 
-**Kenapa keliru:** Mesin besar hanya menolong kalau resource mesin yang penuh. USE method adalah penyaring awal dan tidak menangkap semua jenis masalah.[^gregg-use-method] Query yang lambat karena tidak punya index tetap lambat di mesin yang lebih besar, dan pool koneksi yang kekecilan tetap membuat request mengantre.
+**Kenapa keliru:** Mesin besar hanya menolong kalau resource mesin yang penuh. USE method adalah penyaring awal dan tidak menangkap semua jenis masalah.[^gregg-use-method] Query yang lambat karena tidak punya index tidak jadi cepat hanya karena mesinnya lebih besar, dan pool koneksi yang kekecilan tetap membuat request mengantre.
 
 ## ceiling-is-low
 
