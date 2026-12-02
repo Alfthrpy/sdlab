@@ -68,10 +68,10 @@ questions:
       - "Aplikasi menyelesaikan request yang berjalan lalu keluar saat menerima SIGTERM, dan start dalam beberapa detik"
       - "Restart dijalankan dua kali berturut-turut, supaya proses baru pasti menggantikan proses lama"
       - "Versi baru dijalankan di port lain dan dites dulu, lalu proxy dialihkan ke port itu"
-      - "Systemd diatur menjalankan proses lagi otomatis setelah berhenti, supaya toko pulih dengan sendirinya"
+      - "Jumlah release lama yang disimpan diperbanyak, supaya restart berjalan lebih cepat"
       - "File baru ditimpa ke folder aplikasi tanpa restart, supaya tidak ada proses yang perlu berhenti dulu"
     answer: [0, 2]
-    explanation: "Berhenti rapi menjaga request yang berjalan tidak terputus dan start cepat memperkecil celah, sedangkan dua salinan dengan peralihan proxy menghindarinya hampir seluruhnya. Restart berulang atau restart otomatis tidak mengubah fakta bahwa restart adalah stop lalu start."
+    explanation: "Berhenti rapi menjaga request yang berjalan tidak terputus dan start cepat memperkecil celah, sedangkan dua salinan dengan peralihan proxy menghindarinya hampir seluruhnya. Restart berulang atau menyimpan lebih banyak release tidak mengubah fakta bahwa restart adalah stop lalu start."
     sources: [twelve-factor-app, fowler-bluegreen-deployment, systemd-service-man]
     targets_misconception: restart-is-instant
 
@@ -94,14 +94,14 @@ questions:
     type: mcq
     difficulty: 2
     objective: 2
-    prompt: "Setelah pukul 22.00 toko kecil ini rata-rata hanya menerima dua request per menit. Restart saat deploy membuat toko tidak melayani request sekitar lima detik. Menjalankan dua salinan dengan proxy berarti memori terpakai dua kali lipat, padahal memori server sudah hampir penuh saat jam sibuk. Langkah mana yang paling masuk akal?"
+    prompt: "Setelah pukul 22.00 toko kecil ini rata-rata hanya menerima dua request per menit. Restart saat deploy membuat toko tidak melayani request sekitar lima detik. Menjalankan dua salinan dengan proxy berarti memori terpakai dua kali lipat, padahal memori server sudah hampir penuh. Langkah mana yang paling masuk akal?"
     options:
       - "Pasang dua salinan dengan proxy sekarang, sebab request gagal sekecil apa pun harus dihindari"
       - "Tetap restart langsung di jam sepi, sebab biaya dua salinan lebih besar daripada kerugiannya"
       - "Pindah ke dua server lebih dulu, sebab deploy di satu server tidak bisa dibuat aman"
       - "Timpa file tanpa restart, sebab itu menghilangkan celah sepenuhnya"
     answer: 1
-    explanation: "Blue/green butuh memori dua kali lipat selama dua salinan hidup, jadi biaya itu tidak sepadan dengan lima detik di jam sepi. Menimpa file tanpa restart juga bukan deploy yang benar, karena proses masih menjalankan kode lama dan versi lama sudah tertimpa."
+    explanation: "Blue/green butuh memori dua kali lipat selama dua salinan hidup, jadi biaya itu tidak sepadan dengan lima detik di jam sepi. Menimpa file tanpa restart juga bukan deploy yang benar, karena proses belum tentu memakai kode baru dan versi lama sudah tertimpa."
     sources: [systemd-service-man, fowler-bluegreen-deployment]
     targets_misconception: blue-green-is-free
 

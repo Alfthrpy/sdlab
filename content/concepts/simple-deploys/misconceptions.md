@@ -18,7 +18,7 @@ concept: simple-deploys
 
 **Keyakinan keliru:** Me-restart service itu instan, jadi pengguna tidak akan merasakan apa-apa.
 
-**Kenapa keliru:** Restart dijalankan sebagai stop lalu start, jadi ada celah ketika tidak ada proses yang menerima request.[^systemd-service-man] Celah itu sering pendek, tetapi request yang masuk saat itu gagal. Berhenti rapi menjaga request yang sedang berjalan tidak terputus,[^twelve-factor-app] dan start dalam beberapa detik memperkecil celah, tetapi tidak menghapusnya.[^twelve-factor-app]
+**Kenapa keliru:** Restart dijalankan sebagai stop lalu start, jadi ada celah ketika tidak ada proses yang menerima request.[^systemd-service-man] Celah itu sering pendek, tetapi request yang masuk saat itu gagal. Berhenti rapi menjaga request yang sedang berjalan tidak terputus,[^twelve-factor-app] dan start dalam beberapa detik[^twelve-factor-app] memperkecil celah, tetapi tidak menghapusnya.
 
 ## blue-green-is-free
 

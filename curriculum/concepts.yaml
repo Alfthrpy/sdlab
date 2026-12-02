@@ -78,7 +78,7 @@ concepts:
       - Bisa menjelaskan mengapa deploy langsung ke satu server menyebabkan downtime singkat dan bagaimana menguranginya
       - Bisa memisahkan konfigurasi dari kode sesuai prinsip twelve-factor
     sources: [twelve-factor-app, systemd-service-man, fowler-bluegreen-deployment, capistrano-docs-rollbacks]
-    status: planned
+    status: review
     formats: [lesson, quiz]
 
   - id: basic-monitoring
