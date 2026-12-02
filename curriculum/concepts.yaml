@@ -102,7 +102,7 @@ concepts:
       - Bisa menerapkan USE method (utilization, saturation, errors) pada satu resource
       - Bisa memutuskan apakah menaikkan spesifikasi mesin (vertical scaling) cukup, dari data utilisasi per resource dan batas harga atau spesifikasi mesin terbesar yang tersedia
     sources: [gregg-use-method, pg-docs-kernel-resources, craver-stack-overflow-architecture-2016, aws-startups-scaling-part1-primer, aws-docs-ec2-memory-optimized-specs, aws-docs-ec2-general-purpose-specs, aws-ec2-price-list-us-east-1]
-    status: planned
+    status: review
     formats: [lesson, quiz, lab]
 
   # ------------------------------------------------------------------ Unit 1: Foundations

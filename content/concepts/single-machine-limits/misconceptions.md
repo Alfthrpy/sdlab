@@ -24,7 +24,7 @@ concept: single-machine-limits
 
 **Keyakinan keliru:** Satu mesin cepat mentok, jadi sebaiknya sejak awal memakai banyak mesin.
 
-**Kenapa keliru:** Plafon satu mesin jauh lebih tinggi dari kebutuhan toko kecil. Tipe umum m8i.96xlarge punya 384 vCPU dan 1.536 GiB memori,[^aws-docs-ec2-general-purpose-specs] sedangkan pada 2015 tipe terbesar yang disebut AWS sekitar 40 vCPU dan 244 GB.[^aws-startups-scaling-part1-primer] Memakai banyak mesin sejak awal menambah kerumitan yang belum dibutuhkan.
+**Kenapa keliru:** Plafon satu mesin jauh lebih tinggi dari kebutuhan toko kecil. Per November 2026, tipe umum m8i.96xlarge punya 384 vCPU dan 1.536 GiB memori,[^aws-docs-ec2-general-purpose-specs] sedangkan pada 2015 tipe terbesar yang disebut AWS sekitar 40 vCPU dan 244 GB.[^aws-startups-scaling-part1-primer] Memakai banyak mesin sejak awal menambah kerumitan yang belum dibutuhkan.
 
 ## big-machine-no-downside
 
