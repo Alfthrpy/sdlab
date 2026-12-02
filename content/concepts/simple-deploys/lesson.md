@@ -18,14 +18,14 @@ Simpan tiap versi di folder *release* sendiri.[^capistrano-docs-rollbacks] Satu 
 Urutan deploy toko:
 
 1. Taruh kode baru di folder release baru. Nilai konfigurasi seperti password database tidak tertanam di kode; proses membacanya dari luar (Tahap 3).[^twelve-factor-app]
-2. Jalankan *migration*, yaitu skrip yang mengubah struktur tabel, dari release baru.[^twelve-factor-app] Migration ini hanya menambah: kode lama tetap jalan, dan kode baru langsung menemukan struktur barunya.
+2. Jalankan *migration*, yaitu skrip yang mengubah struktur tabel, dari release baru.[^twelve-factor-app] Migration ini hanya menambah, karena kode lama masih jalan sampai langkah 3 dan tidak boleh kehilangan struktur yang dibacanya.
 3. Pindahkan `current` ke release baru, lalu restart proses.
 4. Buka beberapa halaman toko dan periksa log.
 5. Kalau ada yang salah, arahkan `current` kembali ke release sebelumnya, lalu restart.[^capistrano-docs-rollbacks]
 
 Langkah 5 hanya mengembalikan kode. *Rollback* kode tidak membalik migration.[^capistrano-docs-rollbacks] Misalkan migration mengganti nama kolom `phone` menjadi `mobile`, padahal kode lama masih membaca `phone`. Kembali ke kode lama langsung error.
 
-Maka migration yang menghapus tidak boleh ikut deploy yang sama. Urutannya: tambah dulu kolom `mobile` (`phone` tetap ada), deploy kode baru yang membaca `mobile` dengan lima langkah di atas, dan baru di deploy terpisah, setelah versi baru stabil, hapus `phone`.[^fowler-bluegreen-deployment] Dengan urutan ini rollback punya tempat kembali.
+Maka migration yang menghapus tidak boleh ikut deploy yang sama. Mengganti nama kolom berarti menambah kolom baru lalu menghapus yang lama, jadi urutannya: tambah `mobile` dan salin isi `phone` ke sana, deploy kode baru yang membaca `mobile` dengan lima langkah di atas, dan baru di deploy terpisah, setelah versi baru stabil, hapus `phone`.[^fowler-bluegreen-deployment] Dengan urutan ini rollback punya tempat kembali.
 
 ## Tahap 2: kenapa toko mati sebentar?
 
@@ -33,7 +33,7 @@ Aplikasi toko dijalankan dan diawasi oleh systemd, program pengelola proses di L
 
 Kalau tidak, ada dua cara mengurangi dampaknya. Pertama, perbaiki restart-nya. Start cepat, dalam hitungan detik, memperkecil celah.[^twelve-factor-app] Berhenti rapi menjaga request yang sedang berjalan tidak terputus. Caranya lewat SIGTERM, sinyal sistem operasi yang meminta proses berhenti: aplikasimu berhenti menerima koneksi baru, menyelesaikan request yang berjalan, lalu keluar.[^twelve-factor-app]
 
-Kedua, pakai *blue/green*: dua lingkungan produksi yang semirip mungkin. Yang satu melayani pembeli, yang lain menerima versi baru dan dites. Lalu pengalih request (router) mengarahkan semua request ke lingkungan baru. Rollback berarti mengalihkannya kembali.[^fowler-bluegreen-deployment] Di satu mesin, bentuknya dua salinan aplikasi di port berbeda, dengan proxy (program di depan aplikasi yang meneruskan request) sebagai pengalihnya, menggantikan restart di langkah 3.
+Kedua, pakai *blue/green*: dua lingkungan produksi yang semirip mungkin. Yang satu melayani pembeli, yang lain menerima versi baru dan dites. Lalu pengalih request (router) mengarahkan semua request ke lingkungan baru. Rollback berarti mengalihkannya kembali.[^fowler-bluegreen-deployment] Di satu mesin, bentuknya dua salinan aplikasi di port berbeda, dengan proxy (program di depan aplikasi yang meneruskan request) sebagai pengalihnya. Memindahkan proxy menggantikan restart di langkah 3, jadi tidak ada celah.
 
 Harganya: memori terpakai dua kali selama kedua salinan hidup, dan CPU ikut terpakai saat salinan baru start dan dites. Keduanya juga berbagi satu database, jadi aturan migration di Tahap 1 tetap berlaku.
 
