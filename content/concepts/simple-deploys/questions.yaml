@@ -11,7 +11,7 @@ questions:
       - "Taruh kode baru di folder release baru"
     answer: [3, 2, 0, 1]
     explanation: "Release disiapkan lebih dulu, lalu migration yang hanya menambah dijalankan dari release yang sama, karena kode baru butuh struktur barunya sejak start. Penunjuk `current` dipindah sesudahnya, dan pemeriksaan datang terakhir karena baru bermakna setelah versi baru melayani request."
-    sources: [capistrano-docs-rollbacks]
+    sources: [capistrano-docs-rollbacks, twelve-factor-app, fowler-bluegreen-deployment]
     targets_misconception: overwrite-in-place-ok
 
   - id: simple-deploys-q02
@@ -37,7 +37,7 @@ questions:
     options:
       - "Proses tidak bisa di-restart, sebab folder aplikasi yang sedang dipakai tidak boleh diganti"
       - "Data pembeli ikut terhapus, sebab penimpaan mengganti seluruh folder aplikasi"
-      - "Versi lama tidak bisa dijalankan lagi, sebab isi folder sudah diganti"
+      - "Versi lama tidak lagi tersedia di server, sebab isi folder sudah diganti"
       - "Database ikut berubah, sebab kode dan data disimpan dalam satu folder"
     answer: 2
     explanation: "Setelah ditimpa, tidak ada versi lama untuk dijalankan lagi di server. Dengan satu folder per release, versi lama tetap utuh dan kamu tinggal mengarahkan `current` kembali."
@@ -66,12 +66,12 @@ questions:
     prompt: "Pilih dua langkah yang mengurangi dampak restart pada pembeli ketika deploy di satu mesin."
     options:
       - "Aplikasi menyelesaikan request yang berjalan lalu keluar saat menerima SIGTERM, dan start dalam beberapa detik"
-      - "Mesin diberi CPU dan RAM lebih besar, supaya proses lama berhenti dan proses baru start lebih cepat"
+      - "Restart dijalankan dua kali berturut-turut, supaya proses baru pasti menggantikan proses lama"
       - "Versi baru dijalankan di port lain dan dites dulu, lalu proxy dialihkan ke port itu"
-      - "Batas waktu stop di systemd dipanjangkan, supaya proses lama punya waktu lebih lama untuk berhenti"
+      - "Systemd diatur menjalankan proses lagi otomatis setelah berhenti, supaya toko pulih dengan sendirinya"
       - "File baru ditimpa ke folder aplikasi tanpa restart, supaya tidak ada proses yang perlu berhenti dulu"
     answer: [0, 2]
-    explanation: "Berhenti rapi menjaga request yang berjalan tidak terputus dan start cepat memperkecil celah, sedangkan dua salinan dengan peralihan proxy menghindarinya hampir seluruhnya. Mesin yang lebih besar atau batas waktu stop yang lebih panjang tidak mengubah fakta bahwa restart adalah stop lalu start."
+    explanation: "Berhenti rapi menjaga request yang berjalan tidak terputus dan start cepat memperkecil celah, sedangkan dua salinan dengan peralihan proxy menghindarinya hampir seluruhnya. Restart berulang atau restart otomatis tidak mengubah fakta bahwa restart adalah stop lalu start."
     sources: [twelve-factor-app, fowler-bluegreen-deployment, systemd-service-man]
     targets_misconception: restart-is-instant
 
@@ -94,15 +94,15 @@ questions:
     type: mcq
     difficulty: 2
     objective: 2
-    prompt: "Setelah pukul 22.00 toko kecil ini rata-rata hanya menerima dua request per menit. Restart saat deploy membuat toko tidak melayani request sekitar lima detik. Menjalankan dua salinan dengan proxy berarti memori dan CPU terpakai dua kali lipat, padahal server sudah hampir penuh saat jam sibuk. Langkah mana yang paling masuk akal?"
+    prompt: "Setelah pukul 22.00 toko kecil ini rata-rata hanya menerima dua request per menit. Restart saat deploy membuat toko tidak melayani request sekitar lima detik. Menjalankan dua salinan dengan proxy berarti memori terpakai dua kali lipat, padahal memori server sudah hampir penuh saat jam sibuk. Langkah mana yang paling masuk akal?"
     options:
       - "Pasang dua salinan dengan proxy sekarang, sebab request gagal sekecil apa pun harus dihindari"
       - "Tetap restart langsung di jam sepi, sebab biaya dua salinan lebih besar daripada kerugiannya"
       - "Pindah ke dua server lebih dulu, sebab deploy di satu server tidak bisa dibuat aman"
       - "Timpa file tanpa restart, sebab itu menghilangkan celah sepenuhnya"
     answer: 1
-    explanation: "Blue/green butuh memori dan CPU dua kali lipat selama dua salinan hidup, jadi dua kali lipat itu tidak sepadan dengan lima detik di jam sepi. Menimpa file tanpa restart juga tidak menghilangkan celah, karena versi lama sudah hilang dan prosesnya belum memuat versi baru."
-    sources: [systemd-service-man]
+    explanation: "Blue/green butuh memori dua kali lipat selama dua salinan hidup, jadi biaya itu tidak sepadan dengan lima detik di jam sepi. Menimpa file tanpa restart juga bukan deploy yang benar, karena proses masih menjalankan kode lama dan versi lama sudah tertimpa."
+    sources: [systemd-service-man, fowler-bluegreen-deployment]
     targets_misconception: blue-green-is-free
 
   - id: simple-deploys-q08
@@ -116,7 +116,7 @@ questions:
       - "Nama fungsi yang menghitung ongkos kirim"
       - "API key layanan pembayaran pihak ketiga"
       - "Rumus pembulatan harga"
-    answer: [0, 3]
+    answer: [1, 3]
     explanation: "Config adalah nilai yang berbeda antar deploy: alamat host database dan API key berbeda di laptop, staging, dan produksi. Rute, nama fungsi, dan rumus yang sama di setiap deploy boleh tetap di kode."
     sources: [twelve-factor-app]
     targets_misconception: config-in-code-is-fine
@@ -138,7 +138,7 @@ questions:
 
   - id: simple-deploys-q10
     type: mcq
-    difficulty: 3
+    difficulty: 2
     objective: 3
     prompt: "Release yang sama di-deploy ke staging dan produksi, dan kedua server membaca alamat database dari environment variable. Di staging toko memakai database staging. Di produksi toko ikut menyambung ke database staging. Apa penyebab yang paling mungkin?"
     options:
@@ -147,6 +147,6 @@ questions:
       - "Penunjuk `current` di produksi mengarah ke release staging, sebab tiap release membawa alamat database sendiri"
       - "Database staging dan produksi memakai password yang sama, sebab kredensial bersama membuat keduanya satu database"
     answer: 0
-    explanation: "Kode yang sama memakai nilai config dari lingkungan masing-masing, jadi nilai produksi yang salah atau tertukar menghasilkan gejala ini. Membangun ulang release tidak mengubah nilai di server, karena alamat tidak tertanam di release."
+    explanation: "Kode yang sama memakai nilai config dari lingkungan masing-masing, jadi nilai produksi yang salah atau tertukar menghasilkan gejala ini. Membangun ulang release tidak mengubah nilai di server, karena alamat tidak tertanam di kode."
     sources: [twelve-factor-app]
     targets_misconception: config-in-code-is-fine

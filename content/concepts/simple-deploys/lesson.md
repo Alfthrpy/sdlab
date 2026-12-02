@@ -3,7 +3,7 @@ concept: simple-deploys
 title: Deploy sederhana di satu server
 sources:
   - {id: twelve-factor-app, loc: "III Config; IV Backing services; V Build, release, run; IX Disposability; XII Admin processes"}
-  - {id: systemd-service-man, loc: "ExecStop= (restart = stop lalu start); Example 3; Restart=; ExecReload=; Sockets="}
+  - {id: systemd-service-man, loc: "ExecStop= (restart = stop lalu start); Example 3; ExecReload="}
   - {id: fowler-bluegreen-deployment, loc: "paragraf 3-5, 8 dan 9"}
   - {id: capistrano-docs-rollbacks, loc: "Rollbacks; Structure"}
 status: draft
@@ -17,25 +17,25 @@ Simpan tiap versi di folder *release* sendiri.[^capistrano-docs-rollbacks] Satu 
 
 Urutan deploy toko:
 
-1. Taruh kode baru di folder release baru. Nilai konfigurasi seperti password database tidak ikut di folder itu; proses membacanya dari luar (dijelaskan di Tahap 3).[^twelve-factor-app]
-2. Jalankan *migration*, yaitu skrip yang mengubah struktur tabel, dari release baru supaya memakai kode dan konfigurasi yang sama.[^twelve-factor-app] Migration ini hanya menambah, supaya kode lama tetap jalan, sedangkan kode baru butuh struktur barunya sejak start.
+1. Taruh kode baru di folder release baru. Nilai konfigurasi seperti password database tidak tertanam di kode; proses membacanya dari luar (Tahap 3).[^twelve-factor-app]
+2. Jalankan *migration*, yaitu skrip yang mengubah struktur tabel, dari release baru.[^twelve-factor-app] Migration ini hanya menambah: kode lama tetap jalan, dan kode baru langsung menemukan struktur barunya.
 3. Pindahkan `current` ke release baru, lalu restart proses.
 4. Buka beberapa halaman toko dan periksa log.
 5. Kalau ada yang salah, arahkan `current` kembali ke release sebelumnya, lalu restart.[^capistrano-docs-rollbacks]
 
 Langkah 5 hanya mengembalikan kode. *Rollback* kode tidak membalik migration.[^capistrano-docs-rollbacks] Misalkan migration menghapus kolom `phone`, padahal kode lama masih membacanya. Kembali ke kode lama langsung error.
 
-Maka pisahkan perubahan struktur dari perubahan kode. Mula-mula jalankan migration yang cocok untuk kode lama dan baru, misalnya menambah kolom, lalu pastikan toko sehat. Sesudah itu deploy kode baru. Hapus bagian struktur yang hanya dipakai versi lama, misalnya kolom lama, hanya setelah versi baru stabil.[^fowler-bluegreen-deployment] Dengan urutan ini rollback punya tempat kembali.
+Maka migration yang menghapus tidak boleh ikut deploy yang sama. Urutannya: tambah dulu kolom pengganti, deploy kode baru dengan lima langkah di atas, dan baru di deploy terpisah, setelah versi baru stabil, hapus `phone`.[^fowler-bluegreen-deployment] Dengan urutan ini rollback punya tempat kembali.
 
 ## Tahap 2: kenapa toko mati sebentar?
 
-Aplikasi toko dijalankan dan diawasi oleh systemd, program pengelola proses di Linux. Restart lewat systemd berjalan sebagai stop lalu start.[^systemd-service-man] Di antara keduanya tidak ada proses yang menerima request, jadi request yang datang gagal. Misalkan restart makan beberapa detik pukul 23.00, saat toko hampir sepi. Kalau itu bisa diterima, deploy langsung sudah cukup.
+Aplikasi toko dijalankan dan diawasi oleh systemd, program pengelola proses di Linux. Restart lewat systemd berjalan sebagai stop lalu start.[^systemd-service-man] Di antara keduanya tidak ada proses yang menerima request, jadi request yang datang gagal. Misalkan restart makan beberapa detik pukul 23.00, saat toko hampir sepi. Kalau itu bisa diterima, restart langsung sudah cukup.
 
-Kalau tidak, ada dua cara mengecilkan celahnya. Pertama, kurangi dampaknya. Start cepat, dalam hitungan detik, memperkecil celah. Berhenti rapi menjaga request yang sedang berjalan tidak terputus: SIGTERM adalah sinyal sistem operasi yang meminta proses berhenti, dan aplikasimu menanganinya dengan berhenti menerima koneksi baru, menyelesaikan request yang berjalan, lalu keluar.[^twelve-factor-app] Tanpa perintah stop khusus, systemd mengirim SIGTERM, lalu SIGKILL (mematikan paksa) kalau proses belum keluar setelah batas waktu.[^systemd-service-man]
+Kalau tidak, ada dua cara mengecilkan celahnya. Pertama, kurangi dampaknya. Start cepat, dalam hitungan detik, memperkecil celah.[^twelve-factor-app] Berhenti rapi menjaga request yang sedang berjalan tidak terputus: SIGTERM adalah sinyal sistem operasi yang meminta proses berhenti, dan aplikasimu menanganinya dengan berhenti menerima koneksi baru, menyelesaikan request yang berjalan, lalu keluar.[^twelve-factor-app]
 
 Kedua, pakai *blue/green*: dua lingkungan produksi yang semirip mungkin. Yang satu melayani pembeli, yang lain menerima versi baru dan dites. Lalu router (pengalih request) mengarahkan semua request ke lingkungan baru. Rollback berarti mengalihkannya kembali.[^fowler-bluegreen-deployment] Di satu mesin, bentuknya dua salinan aplikasi di port berbeda dengan proxy (program di depan aplikasi yang meneruskan request) yang memilih salinan aktif, menggantikan restart di langkah 3.
 
-Harganya: memori dan CPU terpakai dua kali selama kedua salinan hidup. Keduanya juga berbagi satu database, jadi aturan migration di Tahap 1 tetap berlaku.
+Harganya: memori terpakai dua kali selama kedua salinan hidup, dan CPU ikut terpakai saat salinan baru start dan dites. Keduanya juga berbagi satu database, jadi aturan migration di Tahap 1 tetap berlaku.
 
 ## Tahap 3: konfigurasi bukan bagian kode
 
@@ -51,6 +51,6 @@ Penunjuk `current` itu adalah symlink. Nilai yang tidak berubah antar deploy, se
 
 Blue/green juga punya varian: satu proyek mengalihkan trafik dengan me-restart web server, proyek lain berbagi satu database dan hanya mengalihkan lapisan web.[^fowler-bluegreen-deployment] Dua lingkungan bisa berupa satu sistem operasi yang dibagi ke zona dengan alamat IP berbeda.[^fowler-bluegreen-deployment] Kalau tiap lingkungan punya data sendiri, transaksi baru bisa hilang saat rollback. Dua usulnya: kirim transaksi ke kedua lingkungan, atau jalankan aplikasi dalam mode read-only sebelum peralihan.[^fowler-bluegreen-deployment]
 
-Detail systemd, yang perilakunya bisa berbeda antar versi. Celah di Tahap 2 berlaku tanpa pengaturan tambahan; fitur seperti socket activation (`Sockets=`) bisa mengubahnya.[^systemd-service-man] Restart yang kamu minta lewat systemd tidak memicu restart otomatis `Restart=`.[^systemd-service-man] `ExecReload=` meminta service memuat ulang konfigurasi tanpa restart. Reload yang melewati batas waktu dianggap gagal, dan service tetap jalan dengan konfigurasi lama.[^systemd-service-man]
+Detail systemd, yang perilakunya bisa berbeda antar versi. Tanpa perintah stop khusus (`ExecStop=`), systemd mengirim SIGTERM, lalu SIGKILL (mematikan paksa) kalau proses belum keluar setelah batas waktu.[^systemd-service-man] Celah di Tahap 2 berlaku tanpa pengaturan tambahan; pengaturan seperti socket activation bisa mengubahnya, tetapi di luar lesson ini. `ExecReload=` meminta service memuat ulang konfigurasi tanpa restart. Reload yang melewati batas waktu dianggap gagal, dan service tetap jalan dengan konfigurasi lama.[^systemd-service-man]
 
 Twelve-factor ditulis untuk platform ala Heroku, terakhir diperbarui 2017, jadi sebagian faktornya perlu diterjemahkan ke VPS biasa.[^twelve-factor-app]

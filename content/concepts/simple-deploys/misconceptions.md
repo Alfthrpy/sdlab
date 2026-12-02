@@ -18,13 +18,13 @@ concept: simple-deploys
 
 **Keyakinan keliru:** Me-restart service itu instan, jadi pengguna tidak akan merasakan apa-apa.
 
-**Kenapa keliru:** Restart dijalankan sebagai stop lalu start, jadi ada celah ketika tidak ada proses yang menerima request.[^systemd-service-man] Celah itu sering pendek, tetapi request yang masuk saat itu gagal. Berhenti rapi menjaga request yang sedang berjalan tidak terputus,[^twelve-factor-app] dan start dalam beberapa detik memperkecil celah, tetapi tidak menghapusnya.
+**Kenapa keliru:** Restart dijalankan sebagai stop lalu start, jadi ada celah ketika tidak ada proses yang menerima request.[^systemd-service-man] Celah itu sering pendek, tetapi request yang masuk saat itu gagal. Berhenti rapi menjaga request yang sedang berjalan tidak terputus,[^twelve-factor-app] dan start dalam beberapa detik memperkecil celah, tetapi tidak menghapusnya.[^twelve-factor-app]
 
 ## blue-green-is-free
 
 **Keyakinan keliru:** Blue/green membuat deploy tanpa downtime dan rollback tanpa risiko, tanpa biaya tambahan.
 
-**Kenapa keliru:** Blue/green butuh dua lingkungan produksi yang semirip mungkin.[^fowler-bluegreen-deployment] Di satu mesin, memori dan CPU terpakai dua kali selama kedua salinan hidup. Kedua salinan aplikasi tetap berbagi satu database, sehingga perubahan struktur tabel harus cocok untuk dua versi sekaligus.[^fowler-bluegreen-deployment] Kalau tiap lingkungan punya datanya sendiri, rollback lewat router juga bisa menemui data yang hilang, sebab transaksi yang masuk saat lingkungan baru aktif mungkin tidak ada di lingkungan lama.[^fowler-bluegreen-deployment]
+**Kenapa keliru:** Blue/green butuh dua lingkungan produksi yang semirip mungkin.[^fowler-bluegreen-deployment] Di satu mesin, memori terpakai dua kali selama kedua salinan hidup, dan CPU ikut terpakai saat salinan baru start. Kedua salinan aplikasi tetap berbagi satu database, sehingga perubahan struktur tabel harus cocok untuk dua versi sekaligus.[^fowler-bluegreen-deployment] Kalau tiap lingkungan punya datanya sendiri, rollback lewat router juga bisa menemui data yang hilang, sebab transaksi yang masuk saat lingkungan baru aktif mungkin tidak ada di lingkungan lama.[^fowler-bluegreen-deployment]
 
 ## config-in-code-is-fine
 
