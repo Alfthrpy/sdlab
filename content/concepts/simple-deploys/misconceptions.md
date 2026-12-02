@@ -18,7 +18,7 @@ concept: simple-deploys
 
 **Keyakinan keliru:** Me-restart service itu instan, jadi pengguna tidak akan merasakan apa-apa.
 
-**Kenapa keliru:** Restart dijalankan sebagai stop lalu start, jadi ada celah ketika tidak ada proses yang menerima request.[^systemd-service-man] Celah itu sering pendek, tetapi request yang masuk saat itu gagal. Proses yang berhenti dengan rapi dan start dalam beberapa detik memperpendek celah, tetapi tidak menghapusnya.[^twelve-factor-app]
+**Kenapa keliru:** Restart dijalankan sebagai stop lalu start, jadi ada celah ketika tidak ada proses yang menerima request.[^systemd-service-man] Celah itu sering pendek, tetapi request yang masuk saat itu gagal. Berhenti rapi menjaga request yang sedang berjalan tidak terputus,[^twelve-factor-app] dan start dalam beberapa detik memperkecil celah, tetapi tidak menghapusnya.
 
 ## blue-green-is-free
 
@@ -30,4 +30,4 @@ concept: simple-deploys
 
 **Keyakinan keliru:** Alamat dan password database boleh ditulis di file kode, asalkan repositorinya privat.
 
-**Kenapa keliru:** Config adalah nilai yang berbeda antar deploy, seperti alamat database dan kredensial layanan lain. Nilai itu harus terpisah dari kode dan disimpan di environment variable.[^twelve-factor-app] Ujinya: kalau repositori dibuka untuk umum sekarang, apakah ada kredensial yang bocor?[^twelve-factor-app] File config yang tidak dilacak lebih baik daripada konstanta di kode, tetapi mudah ter-commit tanpa sengaja.[^twelve-factor-app]
+**Kenapa keliru:** Config adalah nilai yang berbeda antar deploy, seperti alamat database dan kredensial layanan lain. Nilai itu harus terpisah dari kode dan disimpan di environment variable.[^twelve-factor-app] Repositori privat tetap bisa dibuka orang lain, di-clone, atau bocor, dan nilainya toh berbeda per deploy. Ujinya: kalau repositori dibuka untuk umum sekarang, apakah ada kredensial yang bocor?[^twelve-factor-app] File config yang tidak dilacak lebih baik daripada konstanta di kode, tetapi mudah ter-commit tanpa sengaja.[^twelve-factor-app]
