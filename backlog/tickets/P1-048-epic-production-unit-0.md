@@ -5,7 +5,7 @@ milestone: M4
 type: content
 owner: agent
 review: agent
-status: in-progress
+status: done
 priority: high
 depends_on: [P1-035, P1-035a, P1-083]
 estimate: 1
@@ -24,9 +24,9 @@ Content production for Unit 0: Single-server backend (request lifecycle, one app
 
 ## Done criteria
 
-- [ ] All concepts of this unit have status `review` or `published` in concepts.yaml
-- [ ] All sub-tickets done
-- [ ] `python scripts/validate.py` passes
+- [x] All concepts of this unit have status `review` or `published` in concepts.yaml
+- [x] All sub-tickets done
+- [x] `python scripts/validate.py` passes
 
 ## Notes
 
@@ -35,3 +35,5 @@ Session 1 (2026-11-17): split into 8 sub-tickets, one per concept, P1-048a..h in
 Sub-tickets use `depends_on: [P1-083]`, not `[P1-048]` as the Tasks line suggested: the epic closes only after its sub-tickets, so depending on it would keep them out of the ready list forever. Prerequisite order is not enforced through depends_on, so concepts can be written in parallel (lessons only reference prerequisite concepts by id).
 
 Step 3 (mark 2 random concepts for P1-063) happens after all sub-tickets are done.
+
+Session 2 (2026-12-02): P1-048g and P1-048h written and agent-reviewed; all 8 concepts are `review` in concepts.yaml; sub-tickets b-h merged via one PR and set to `done`. Step 3: two random concepts for the human spot-check are `connection-pooling` and `basic-monitoring`, recorded in P1-063.

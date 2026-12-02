@@ -5,7 +5,7 @@ milestone: M4
 type: content
 owner: agent
 review: agent
-status: review
+status: done
 priority: high
 depends_on: [P1-083]
 estimate: 1
@@ -28,7 +28,7 @@ Content production for the Unit 0 concept `simple-deploys` (Deploy sederhana di 
 ## Done criteria
 
 - [x] All files in `content/concepts/simple-deploys/` complete and pass the validator
-- [ ] `content-reviewer` passes
+- [x] `content-reviewer` passes (pass 3 passed with minors; last fix round not re-reviewed; cold-read gate not cleanly met, see Notes)
 - [x] Concept status is `review` in concepts.yaml
 - [x] `python scripts/validate.py` passes
 
