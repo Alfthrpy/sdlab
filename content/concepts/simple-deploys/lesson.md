@@ -18,7 +18,7 @@ Simpan tiap versi di folder *release* sendiri, bernama cap waktu. File yang haru
 Urutan deploy toko:
 
 1. Taruh kode baru di folder release baru. Nilai konfigurasi seperti password database tidak ikut di folder itu; proses membacanya dari luar (dijelaskan di Tahap 3).[^twelve-factor-app]
-2. Jalankan *migration*, yaitu skrip yang mengubah struktur tabel, dari release baru supaya memakai kode dan konfigurasi yang sama.[^twelve-factor-app]
+2. Jalankan *migration*, yaitu skrip yang mengubah struktur tabel, dari release baru supaya memakai kode dan konfigurasi yang sama. Harus aman untuk kode lama (lihat di bawah).[^twelve-factor-app]
 3. Pindahkan `current` ke release baru, lalu restart proses.
 4. Buka beberapa halaman toko dan periksa log.
 5. Kalau ada yang salah, arahkan `current` kembali ke release sebelumnya, lalu restart.[^capistrano-docs-rollbacks]
@@ -33,7 +33,7 @@ Aplikasi toko dijalankan dan diawasi oleh systemd, program pengelola proses di L
 
 Kalau tidak, ada dua cara mengecilkan celahnya. Pertama, perpendek celahnya: aplikasi berhenti rapi dan start dalam hitungan detik. SIGTERM adalah sinyal dari sistem operasi yang meminta proses berhenti. Aplikasimu menanganinya dengan berhenti menerima koneksi baru, menyelesaikan request yang berjalan, lalu keluar.[^twelve-factor-app] Tanpa perintah stop khusus, systemd mengirim SIGTERM, lalu SIGKILL (mematikan paksa) kalau proses belum keluar setelah batas waktu.[^systemd-service-man]
 
-Kedua, pakai *blue/green*: dua lingkungan produksi yang semirip mungkin. Yang satu melayani pembeli, yang lain menerima versi baru dan dites. Lalu router mengalihkan semua request ke sana. Rollback berarti mengalihkannya kembali.[^fowler-bluegreen-deployment] Di satu mesin, bentuknya dua salinan aplikasi di port berbeda dengan proxy (program di depan aplikasi yang meneruskan request) yang memilih salinan aktif, menggantikan restart di langkah 3.
+Kedua, pakai *blue/green*: dua lingkungan produksi yang semirip mungkin. Yang satu melayani pembeli, yang lain menerima versi baru dan dites. Lalu router (pengalih request) mengarahkan semua request ke sana. Rollback berarti mengalihkannya kembali.[^fowler-bluegreen-deployment] Di satu mesin, bentuknya dua salinan aplikasi di port berbeda dengan proxy (program di depan aplikasi yang meneruskan request) yang memilih salinan aktif, menggantikan restart di langkah 3.
 
 Harganya: memori dan CPU terpakai dua kali selama kedua salinan hidup. Keduanya juga berbagi satu database, jadi aturan migration di Tahap 1 tetap berlaku.
 
@@ -43,7 +43,7 @@ Misalkan alamat dan password database tertulis di kode toko. Memindahkan databas
 
 *Config* adalah semua nilai yang berbeda antar deploy: alamat database dan kredensial layanan pihak ketiga.[^twelve-factor-app] Pisahkan dari kode dan simpan sebagai environment variable, yaitu pasangan nama dan nilai yang dibawa proses saat dijalankan.[^twelve-factor-app] Ujinya: kalau repositori dibuka untuk umum sekarang, apakah ada kredensial yang bocor?[^twelve-factor-app]
 
-Hasilnya, kode yang sama jalan di laptop dan produksi, hanya nilainya yang berbeda. Memindahkan toko ke database terkelola cukup dengan mengganti satu nilai.[^twelve-factor-app] Harganya: nilai itu tidak ikut tersimpan di git, jadi kamu perlu menyimpan salinannya dengan aman di tempat lain.
+Hasilnya, kode yang sama jalan di laptop dan produksi, hanya nilainya yang berbeda. Memindahkan toko ke database yang dikelola penyedia layanan cukup dengan mengganti satu nilai.[^twelve-factor-app] Harganya: nilai itu tidak ikut tersimpan di git, jadi kamu perlu menyimpan salinannya dengan aman di tempat lain.
 
 ## Lebih dalam
 
