@@ -1,0 +1,152 @@
+questions:
+  - id: simple-deploys-q01
+    type: order
+    difficulty: 2
+    objective: 1
+    prompt: "Urutkan langkah deploy versi baru toko, dari yang pertama sampai yang terakhir, bila kamu memakai folder release terpisah."
+    options:
+      - "Pindahkan `current` ke release baru, lalu restart proses"
+      - "Buka beberapa halaman toko dan periksa log"
+      - "Jalankan migration dari release baru"
+      - "Taruh kode baru di folder release baru, lengkap dengan konfigurasinya"
+    answer: [3, 2, 0, 1]
+    explanation: "Release disiapkan lebih dulu, lalu migration dijalankan dari release yang sama, baru penunjuk `current` dipindah. Pemeriksaan datang terakhir karena baru bermakna setelah versi baru melayani request."
+    sources: [twelve-factor-app, capistrano-docs-rollbacks]
+    targets_misconception: overwrite-in-place-ok
+
+  - id: simple-deploys-q02
+    type: mcq
+    difficulty: 3
+    objective: 1
+    prompt: "Deploy versi 2 toko menjalankan migration yang mengganti nama kolom `phone` menjadi `mobile`, dan kode versi 2 membaca `mobile`. Versi 2 ternyata punya bug lain, jadi kamu mengarahkan `current` kembali ke release versi 1 lalu restart. Apa yang terjadi?"
+    options:
+      - "Toko kembali normal, sebab rollback ikut membalik semua migration yang sudah dijalankan"
+      - "Kode versi 1 error di kolom `phone` yang hilang, sebab rollback tidak membalik migration"
+      - "Rollback ditolak oleh sistem, sebab penunjuk tidak bisa dipindah setelah migration dijalankan"
+      - "Kode versi 1 tetap jalan, sebab restart memuat ulang struktur tabel lama dari release versi 1"
+    answer: 1
+    explanation: "Rollback hanya mengembalikan kode, sedangkan struktur tabel tetap seperti hasil migration. Karena itu kode lama mencari kolom yang sudah tidak ada. Perubahan struktur yang bertahap menghindari jebakan ini."
+    sources: [capistrano-docs-rollbacks, fowler-bluegreen-deployment]
+    targets_misconception: rollback-undoes-database
+
+  - id: simple-deploys-q03
+    type: mcq
+    difficulty: 1
+    objective: 1
+    prompt: "Sebuah toko di-deploy dengan menyalin kode baru menimpa folder aplikasi, lalu restart. Versi baru ternyata crash saat start. Apa masalah utama cara deploy ini saat itu?"
+    options:
+      - "Proses tidak bisa di-restart, sebab file yang sedang dipakai tidak boleh diganti"
+      - "Folder `shared` ikut terhapus, sebab penimpaan mengganti seluruh folder aplikasi"
+      - "Versi lama tidak ada lagi di server, sebab file baru menimpa file yang lama"
+      - "Database ikut berubah, sebab kode dan data disimpan dalam satu folder"
+    answer: 2
+    explanation: "Setelah ditimpa, tidak ada versi lama untuk dijalankan lagi di server. Dengan satu folder per release, versi lama tetap utuh dan kamu tinggal mengarahkan `current` kembali."
+    sources: [capistrano-docs-rollbacks]
+    targets_misconception: overwrite-in-place-ok
+
+  - id: simple-deploys-q04
+    type: mcq
+    difficulty: 1
+    objective: 2
+    prompt: "Pukul 23.00 kamu menjalankan restart lewat systemd pada aplikasi toko, tanpa pengaturan tambahan. Seorang pembeli mengirim request tepat di tengah restart. Apa yang paling mungkin terjadi?"
+    options:
+      - "Request ditahan sampai proses baru siap, sebab systemd menyimpan antrean request"
+      - "Request dijawab versi lama, sebab proses lama baru berhenti setelah request terakhir selesai"
+      - "Request diulang otomatis, sebab restart menyertakan percobaan ulang untuk pembeli"
+      - "Request gagal, sebab proses lama sudah berhenti sebelum proses baru siap menerima request"
+    answer: 3
+    explanation: "Restart berjalan sebagai stop lalu start, jadi ada celah tanpa proses yang menerima request. Systemd tidak menahan atau mengulang request pembeli tanpa pengaturan tambahan."
+    sources: [systemd-service-man]
+    targets_misconception: restart-is-instant
+
+  - id: simple-deploys-q05
+    type: multi
+    difficulty: 2
+    objective: 2
+    prompt: "Pilih dua langkah yang memperpendek celah ketika toko tidak melayani request saat deploy di satu mesin."
+    options:
+      - "Proses menyelesaikan request yang berjalan lalu keluar saat menerima SIGTERM, dan start dalam beberapa detik"
+      - "Mesin diberi CPU dan RAM lebih besar, supaya proses lama berhenti dan proses baru start lebih cepat"
+      - "Versi baru dijalankan di port lain dan dites dulu, lalu proxy dialihkan ke port itu"
+      - "Deploy dilakukan saat jam paling ramai, supaya request yang gagal ketahuan dan diperbaiki lebih cepat"
+      - "File baru ditimpa ke folder aplikasi tanpa restart, supaya tidak ada proses yang perlu berhenti dulu"
+    answer: [0, 2]
+    explanation: "Berhenti rapi dan start cepat memperkecil celah, dan dua salinan dengan peralihan proxy menghindarinya hampir seluruhnya. Mesin yang lebih besar tidak mengubah fakta bahwa restart adalah stop lalu start."
+    sources: [twelve-factor-app, fowler-bluegreen-deployment, systemd-service-man]
+    targets_misconception: restart-is-instant
+
+  - id: simple-deploys-q06
+    type: mcq
+    difficulty: 3
+    objective: 2
+    prompt: "Toko menjalankan dua salinan aplikasi di port berbeda, dengan satu proxy di depannya dan satu database bersama. Versi baru perlu menghapus kolom `phone` yang masih dibaca versi lama. Urutan mana yang paling tepat?"
+    options:
+      - "Tambah kolom pengganti, alihkan proxy, lalu hapus `phone` setelah versi baru stabil, sebab database dipakai bersama"
+      - "Hapus `phone` dulu sebelum salinan baru dijalankan, sebab salinan lama berhenti dipakai setelah peralihan"
+      - "Jalankan migration hanya untuk salinan baru, sebab tiap salinan aplikasi punya struktur tabelnya sendiri"
+      - "Buat database kedua untuk salinan baru, sebab dua salinan aplikasi tidak boleh berbagi satu database"
+    answer: 0
+    explanation: "Kedua salinan membaca database yang sama, jadi struktur tabel harus cocok untuk dua versi selama peralihan dan rollback. Menghapus kolom lebih dulu membuat salinan lama, yang masih melayani sampai peralihan, langsung error."
+    sources: [fowler-bluegreen-deployment]
+    targets_misconception: blue-green-is-free
+
+  - id: simple-deploys-q07
+    type: mcq
+    difficulty: 2
+    objective: 2
+    prompt: "Toko kecil hampir tidak punya pembeli setelah pukul 22.00. Restart saat deploy membuat toko tidak melayani request selama beberapa detik, dan pemilik toko bisa menerimanya. Langkah mana yang paling masuk akal sekarang?"
+    options:
+      - "Pasang dua salinan dengan proxy sekarang, sebab downtime sekecil apa pun tidak boleh terjadi"
+      - "Tetap restart langsung pukul 23.00, sebab celah beberapa detik itu masih bisa diterima"
+      - "Pindah ke dua server lebih dulu, sebab deploy di satu server tidak bisa dibuat aman"
+      - "Deploy saat tengah hari, sebab pembeli yang ramai memberi umpan balik lebih cepat"
+    answer: 1
+    explanation: "Blue/green butuh memori dan CPU dua kali lipat selama dua salinan hidup, jadi tidak perlu dibayar kalau celah beberapa detik bisa diterima. Deploy di satu server tetap aman kalau versi lama disimpan dan migration dijaga."
+    sources: [fowler-bluegreen-deployment, systemd-service-man]
+    targets_misconception: blue-green-is-free
+
+  - id: simple-deploys-q08
+    type: multi
+    difficulty: 2
+    objective: 3
+    prompt: "Pilih dua nilai dalam toko yang sebaiknya dipisahkan dari kode sebagai config."
+    options:
+      - "Daftar rute URL yang sama di setiap deploy"
+      - "Alamat database yang berbeda di laptop dan di produksi"
+      - "Nama fungsi yang menghitung ongkos kirim"
+      - "Password layanan pembayaran pihak ketiga"
+      - "Rumus pembulatan harga yang sama di semua lingkungan"
+    answer: [1, 3]
+    explanation: "Config adalah nilai yang berbeda antar deploy, seperti alamat database dan kredensial layanan lain. Rute, nama fungsi, dan rumus yang sama di setiap deploy boleh tetap di kode."
+    sources: [twelve-factor-app]
+    targets_misconception: config-in-code-is-fine
+
+  - id: simple-deploys-q09
+    type: mcq
+    difficulty: 2
+    objective: 3
+    prompt: "Alamat database toko sudah dipisah sebagai environment variable. Pemilik memindahkan database ke layanan terkelola dengan alamat baru. Apa yang perlu dilakukan di server?"
+    options:
+      - "Mengubah kode, membuat release baru, lalu menjalankan ulang semua migration, sebab alamat itu ikut terbangun dalam kode"
+      - "Menyalin kredensial baru ke repositori, sebab release berikutnya harus membawa nilainya di dalam kode"
+      - "Mengganti satu nilai config lalu me-restart proses, sebab kode yang sama membaca alamat dari lingkungannya"
+      - "Menjalankan dua database dalam blue/green, sebab pindah alamat membutuhkan dua lingkungan sekaligus"
+    answer: 2
+    explanation: "Karena alamat ada di config, kode tidak berubah dan cukup satu nilai yang diganti. Menyalin kredensial ke repositori justru membatalkan pemisahan config dari kode."
+    sources: [twelve-factor-app]
+    targets_misconception: config-in-code-is-fine
+
+  - id: simple-deploys-q10
+    type: mcq
+    difficulty: 3
+    objective: 3
+    prompt: "Release yang sama di-deploy ke staging dan produksi. Di staging, toko memakai database staging. Di produksi, toko ikut menyambung ke database staging, padahal kodenya tidak berbeda. Apa penyebab yang paling mungkin?"
+    options:
+      - "Environment variable alamat database di produksi masih berisi alamat staging, sebab nilainya dibaca dari lingkungan tiap server"
+      - "Migration di produksi salah arah, sebab migration menentukan database yang dipakai aplikasi"
+      - "Proxy di depan aplikasi masih mengarah ke salinan staging, sebab proxy memilih database tiap request"
+      - "Release harus dibangun ulang di produksi, sebab kodenya berisi alamat database staging"
+    answer: 0
+    explanation: "Kode yang sama memakai nilai config dari lingkungan masing-masing, jadi nilai produksi yang salah atau tertukar menghasilkan gejala ini. Membangun ulang release hanya masuk akal kalau alamat tertanam di kode, dan itu yang dihindari pemisahan config."
+    sources: [twelve-factor-app]
+    targets_misconception: config-in-code-is-fine
