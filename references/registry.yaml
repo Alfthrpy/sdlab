@@ -578,15 +578,15 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview
     doi: null
     published: "2026-10-08"
-    accessed: "2026-11-12"
+    accessed: "2026-12-12"
     license: CC-BY-SA-2.5
     usage: rewrite-only
     access: free
     units: [0]
     topics: [request-lifecycle, http, client-server, proxies]
     status: approved
-    notes: "NO-AUTHOR: community docs. Date is the page's 'last modified'. MDN's attribution page (developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license, opened 2026-11-12) says: unless otherwise indicated, content is under CC-BY-SA v2.5 or any later version; code samples added on or after 2010-08-20 are CC0. Exact license: CC-BY-SA 2.5 or later (ShareAlike applies if adapted); recorded as CC-BY-SA-2.5. Scope: the page covers only the HTTP part of the request lifecycle (not DNS, TCP, TLS)."
-    verified_on: "2026-11-12"
+    notes: "NO-AUTHOR: community docs. Date is the page's 'last modified'. MDN's attribution page (developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license, opened 2026-11-12) says: unless otherwise indicated, content is under CC-BY-SA v2.5 or any later version; code samples added on or after 2010-08-20 are CC0. Exact license: CC-BY-SA 2.5 or later (ShareAlike applies if adapted); recorded as CC-BY-SA-2.5. Scope (re-read in full 2026-12-12, P1-078; the URL now redirects to /en-US/docs/Web/HTTP/Guides/Overview, the page was last modified Oct 8, 2026, license text unchanged): the page is about the HTTP layer, but it is not silent on the layers below. It says HTTP runs over TCP or over TLS-encrypted TCP, that a TCP connection needs several round trips before the first request, that HTTP/1.0 opens one connection per exchange while HTTP/1.1 added persistent connections and pipelining and HTTP/2 multiplexes, and the HTTP flow lists open, reuse or close a connection. It does NOT explain the TCP handshake, the TLS handshake or any DNS step (DNS is not mentioned in the body), and TLS gets one clause. Sentence-level coverage only; for those topics see mdn-tcp-handshake, mdn-http-connection-management, mdn-tls, rfc-9293-tcp, rfc-8446-tls13 and aws-route53-what-is-dns."
+    verified_on: "2026-12-12"
 
   - id: sqlite-appropriate-uses
     title: "Appropriate Uses For SQLite"
@@ -3779,3 +3779,273 @@ sources:
     status: candidate
     verified_on: "2026-12-12"
     notes: "Gap B12b (P1-076): the SRE book has no tracing chapter (table of contents checked); this chapter is the one place that shows tracing in use. Page: 'Written by Chris Jones'; no editor shown; footer 'Copyright 2017 Google, Inc. Published by O'Reilly Media, Inc. Licensed under CC BY-NC-ND 4.0'. Read in full: Examine (metrics, logs, exposed state, a mention of Dapper), the App Engine latency case study that uses Dapper, Making Troubleshooting Easier (unique request id across RPCs) and the Conclusion; the troubleshooting-loop sections at the start were skimmed only. Tracing gets a few sentences and one case study, so use dapper-2010 for how tracing works. Notes: references/notes/sre-book-effective-troubleshooting-ch12.md."
+
+  - id: stripe-blog-rate-limiters
+    title: "Scaling your API with rate limiters"
+    authors: [Paul Tarjan]
+    publisher: Stripe (Stripe Blog, Engineering)
+    type: article
+    tier: 2
+    url: https://stripe.com/blog/rate-limiters
+    doi: null
+    published: "2017-03-30"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [rate-limiting, token-bucket, concurrency-limit, load-shedding, http-429, per-client-limits, rollout]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap rate-limiting (P1-078). Operator engineering post. Page header: 'March 30, 2017', 'Paul Tarjan', 'Engineering'; footer '(c) 2026 Stripe, LLC' with no license for the article (a 'Licenses' link in the footer was not followed), so all-rights-reserved (no license stated). Whole post read (raw HTML via curl, converted to text): four limiters (request rate, concurrent requests, fleet usage load shedder, worker utilization load shedder), token bucket in Redis, fail-open, kill switches, dark launch, 429 vs 503. Only token bucket is named; no leaky bucket or window algorithms (use cloudflare-blog-rate-limiting-2017). The linked implementation gist was not opened. 2017: numbers are dated. Notes: references/notes/stripe-blog-rate-limiters.md."
+
+  - id: cloudflare-blog-rate-limiting-2017
+    title: "How we built rate limiting capable of scaling to millions of domains"
+    authors: [Julien Desgats]
+    publisher: Cloudflare Blog
+    type: article
+    tier: 2
+    url: https://blog.cloudflare.com/counting-things-a-lot-of-different-things/
+    doi: null
+    published: "2017-06-07"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [rate-limiting, fixed-window, sliding-window, leaky-bucket, counters, anycast, edge]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap rate-limiting (P1-078). Operator engineering post. The URL slug (counting-things-a-lot-of-different-things) differs from the page title; canonical link and og:url match the URL. Page: 'June 7, 2017', 'Julien Desgats', '9 minute read'; footer '(c) 2026 Cloudflare, Inc.'; the CC BY-SA 2.0 notice on the page covers one illustration only, so the text is all-rights-reserved (no license stated). Whole post read (raw HTML via curl, converted to text): compares fixed window counter, per-request timestamps, leaky bucket and the sliding window approximation, with a worked example and an accuracy measurement. Best free algorithm comparison found; the choice of sliding window is partly forced by memcached having no atomic multi-step operations. Does not cover token bucket. Notes: references/notes/cloudflare-blog-rate-limiting-2017.md."
+
+  - id: aws-apigw-throttling
+    title: "Throttle requests to your REST APIs for better throughput in API Gateway"
+    authors: []
+    publisher: Amazon Web Services (Amazon API Gateway Developer Guide)
+    type: docs
+    tier: 2
+    url: https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [rate-limiting, throttling, token-bucket, burst, usage-plan, api-key, per-client-limits, http-429]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap rate-limiting (P1-078). NO-AUTHOR: AWS documentation. NO-DATE: the raw HTML has no date. No license text seen: the footer is rendered by script and absent from the raw HTML (same handling as aws-sqs-visibility-timeout), so all-rights-reserved (no license stated). The awsdocs GitHub repo for this guide could not be checked because GitHub was blocked in this session, so a repo license (if any) is unverified. Whole page read: token bucket with rate and burst, four layers of limits (AWS Regional, account, API/stage/method, per-client via usage plan and API key), precedence, 429. Explains configuration, not algorithm internals. REST APIs only. Notes: references/notes/aws-apigw-throttling.md."
+
+  - id: mdn-tcp-handshake
+    title: "TCP handshake (MDN Glossary)"
+    authors: []
+    publisher: Mozilla (MDN Web Docs)
+    type: docs
+    tier: 2
+    url: https://developer.mozilla.org/en-US/docs/Glossary/TCP_handshake
+    doi: null
+    published: "2025-11-30"
+    accessed: "2026-12-12"
+    license: CC-BY-SA-2.5
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [tcp, three-way-handshake, connection-setup, request-lifecycle]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap dns-tcp-tls (P1-078). NO-AUTHOR: community docs. Date is the page's 'last modified' (Nov 30, 2025). License: page footer says content is under 'a Creative Commons license' and links to MDN's attribution page, which I reopened 2026-12-12: unless otherwise indicated CC-BY-SA v2.5 or any later version (code samples CC0 from 2010-08-20); recorded as CC-BY-SA-2.5, same as mdn-http-overview. Whole page read (one short glossary entry): SYN, SYN-ACK, ACK, the four-message close, half-close, and its place between DNS lookup and TLS handshake. Very thin; no round-trip cost, no TIME_WAIT. Pair with rfc-9293-tcp. Notes: references/notes/mdn-tcp-handshake.md."
+
+  - id: mdn-http-connection-management
+    title: "Connection management in HTTP/1.x (MDN Web Docs)"
+    authors: []
+    publisher: Mozilla (MDN Web Docs)
+    type: docs
+    tier: 2
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Connection_management_in_HTTP_1.x
+    doi: null
+    published: "2026-09-11"
+    accessed: "2026-12-12"
+    license: CC-BY-SA-2.5
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [http, persistent-connections, keep-alive, pipelining, connection-reuse, tcp]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap dns-tcp-tls (P1-078). NO-AUTHOR: community docs. Date is the page's 'last modified' (Sep 11, 2026). License handled as mdn-tcp-handshake (MDN attribution page reopened 2026-12-12: CC-BY-SA 2.5 or later). Whole page read: short-lived vs persistent connections, handshake cost and cold TCP, idle-connection costs, pipelining and why it failed, domain sharding. HTTP/1.x only; HTTP/2 multiplexing is not covered here (a mention in mdn-http-overview). Closest free source for connection reuse. Notes: references/notes/mdn-http-connection-management.md."
+
+  - id: mdn-tls
+    title: "Transport Layer Security (TLS) (MDN Web Docs)"
+    authors: []
+    publisher: Mozilla (MDN Web Docs)
+    type: docs
+    tier: 2
+    url: https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security
+    doi: null
+    published: "2026-02-28"
+    accessed: "2026-12-12"
+    license: CC-BY-SA-2.5
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [tls, https, handshake, certificates, hsts, request-lifecycle]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap dns-tcp-tls (P1-078). NO-AUTHOR: community docs. Date is the page's 'last modified' (Feb 28, 2026). The old URL /Web/Security/Transport_Layer_Security redirects to this one (curl follow). License handled as mdn-tcp-handshake (MDN attribution page reopened 2026-12-12: CC-BY-SA 2.5 or later). Whole page read: three TLS guarantees, the handshake as five agreements (version, cipher suite, optional client auth, server auth, shared key), certificates, mixed content, HSTS. Beginner level; does not show the message exchange, round trips or resumption (use rfc-8446-tls13). Notes: references/notes/mdn-tls.md."
+
+  - id: rfc-8446-tls13
+    title: "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3"
+    authors: [Eric Rescorla]
+    publisher: IETF / RFC Editor
+    type: docs
+    tier: 2
+    url: https://www.rfc-editor.org/rfc/rfc8446.html
+    doi: null
+    published: "2018-08"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [tls, handshake, tls-1-3, session-resumption, zero-rtt, forward-secrecy]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap dns-tcp-tls (P1-078). Page: 'E. Rescorla, Mozilla', 'August 2018', Standards Track, obsoletes RFC 5246; author's address names Eric Rescorla. License: 'Copyright (c) 2018 IETF Trust and the persons identified as the document authors. All rights reserved', subject to BCP 78 and the IETF Trust Legal Provisions; code components Simplified BSD; recorded as all-rights-reserved, same as rfc-9110-http-semantics. Read from the raw RFC HTML text: Abstract, 1, 1.2, 2, 2.2, 2.3 (the overview and the handshake, resumption and 0-RTT figures); sections 3 onward were not read. A specification, not a tutorial: use mdn-tls first. Tier 2 as the primary specification, parallel to rfc-9110-http-semantics. Notes: references/notes/rfc-8446-tls13.md."
+
+  - id: rfc-9293-tcp
+    title: "RFC 9293: Transmission Control Protocol (TCP)"
+    authors: [Wesley M. Eddy (ed.)]
+    publisher: IETF / RFC Editor
+    type: docs
+    tier: 2
+    url: https://www.rfc-editor.org/rfc/rfc9293.html
+    doi: null
+    published: "2022-08"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [tcp, three-way-handshake, connection-close, time-wait, connection-reuse]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap dns-tcp-tls (P1-078). Page header: 'RFC 9293', STD 7, 'W. Eddy, Ed.', MTI Systems, 'August 2022'; author's address gives 'Wesley M. Eddy (editor)'. License: 'Copyright (c) 2022 IETF Trust and the persons identified as the document authors. All rights reserved', subject to BCP 78 and the Trust Legal Provisions; code components revised BSD; recorded as all-rights-reserved, same as rfc-9110-http-semantics. Read from the raw RFC HTML text: 3.5 (establishing a connection), 3.6 and 3.6.1 (closing, half-close, TIME-WAIT), and the opening paragraph of 3.4.1; the rest (about 200 pages as text) was not read. It counts messages, not round trips or milliseconds. A specification, too dense for a first read; use mdn-tcp-handshake first. Notes: references/notes/rfc-9293-tcp.md."
+
+  - id: aws-route53-what-is-dns
+    title: "What is DNS? (Amazon Route 53)"
+    authors: []
+    publisher: Amazon Web Services
+    type: article
+    tier: 2
+    url: https://aws.amazon.com/route53/what-is-dns/
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [dns, authoritative-dns, recursive-resolver, ttl, dns-caching, request-lifecycle]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap dns-tcp-tls (P1-078), optional DNS item. NO-AUTHOR: AWS web page. NO-DATE: no date on the page. Footer: '(c) 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.' Doubtful tier: this is an explainer page on a product site (partly marketing), so Tier 2 is a judgment call under the protocol (vendor marketing pages are not Tier 2); the DNS content itself is standard. Explanatory part read (raw HTML via curl, converted to text): authoritative vs recursive DNS and the nine-step lookup (resolver, root, TLD, authoritative, TTL cache); the product, pricing and sign-up sections were skipped. Adds the resolver chain that aws-blog-what-happens-type-url only sketches. No DNS failure modes. MDN's DNS glossary and domain-name pages were also opened and are too thin to register. Notes: references/notes/aws-route53-what-is-dns.md."
+
+  - id: azure-saga-pattern
+    title: "Saga distributed transactions pattern (Azure Architecture Center)"
+    authors: []
+    publisher: Microsoft Learn (Azure Architecture Center)
+    type: docs
+    tier: 2
+    url: https://learn.microsoft.com/en-us/azure/architecture/patterns/saga
+    doi: null
+    published: "2025-02-25"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [saga, compensating-transaction, choreography, orchestration, pivot-transaction, data-anomalies, distributed-transactions]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "page metadata ms.date 2025-02-25; updated_at 2026-11-30; visible 'Last updated on 2026-11-07'"
+    notes: "Gap distributed-transactions (P1-078). NO-AUTHOR: corporate docs (metadata has only a GitHub handle). Date is the ms.date metadata; the visible last-updated date and updated_at differ and are later. Page title in the tab: 'Saga Design Pattern - Azure Architecture Center'. License: the page footer shows only '(c) Microsoft 2026'. Sibling Azure pattern entries (e.g. azure-circuit-breaker-pattern) record CC-BY-4.0 inferred from the MicrosoftDocs/architecture-center README read on 2026-11-12; GitHub was blocked in this session so that repo license could NOT be re-checked here, hence all-rights-reserved (no license stated on the page) until a verifier reopens the repo; the owner may align it with the siblings. Whole page read (raw HTML via curl, converted to text): compensable, pivot and retryable steps, choreography and orchestration trade-offs, anomalies (lost updates, dirty and fuzzy reads) and countermeasures, when to use. Notes: references/notes/azure-saga-pattern.md."
+
+  - id: microservices-io-saga
+    title: "Pattern: Saga"
+    authors: [Chris Richardson]
+    publisher: Microservices.io
+    type: article
+    tier: 2
+    url: https://microservices.io/patterns/data/saga.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [saga, compensating-transaction, choreography, orchestration, database-per-service, distributed-transactions]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap distributed-transactions (P1-078). NO-DATE: the page gives none. Author: the page has no byline; the footer says 'Copyright (c) 2026 Chris Richardson - All rights reserved' and the site describes itself as created by Chris Richardson (same convention as microservices-io-transactional-outbox). Practitioner author, not an operator of the system, so tier 2 is a judgment call. Whole pattern text read (raw HTML via curl, converted to text): context, problem, force (2PC not an option), solution, choreography and orchestration examples with an order and credit example, resulting context, related patterns. Brief; defers detail to the author's book (not read). The page carries course and coupon promotion, ignored. Notes: references/notes/microservices-io-saga.md."
+
+  - id: saga-garcia-molina-1987-tr
+    title: "Sagas (Princeton technical report CS-TR-070-87)"
+    authors: [Hector Garcia-Molina, Kenneth Salem]
+    publisher: Princeton University, Department of Computer Science
+    type: paper
+    tier: 3
+    url: https://www.cs.princeton.edu/research/techreps/598
+    doi: null
+    published: "1987-01"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [saga, long-lived-transactions, compensating-transaction, backward-recovery, forward-recovery]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "PDF https://www.cs.princeton.edu/techreports/1987/070.pdf, 20 pages"
+    notes: "Gap distributed-transactions (P1-078). This is the Princeton technical report version: catalogue page 'SAGAS', report ID TR-070-87, authors 'Garcia-Molina, Hector / Salem, Kenneth', date 1987-01-00, 20 pages, PDF download; footer '(c) 2026 The Trustees of Princeton University'; no license stated, so all-rights-reserved. The PDF is a scanned typewritten report without a text layer (the title page misspells the first author as 'Garica-Molina'); read page by page as images: PDF pages 1-16 (report pages 1-14: abstract, sections 1-8 and the first page of 9); PDF pages 17-20 (rest of 9, conclusions, references) not read. The ACM conference version (SIGMOD 1987) exists, but the ACM page was blocked in this session so its DOI and metadata are unverified and no DOI is recorded (paper without doi gives a validator warning). Original definition of saga and compensating transactions; 1987 single-DBMS setting, not microservices. Notes: references/notes/saga-garcia-molina-1987-tr.md."
+
+  - id: pg-docs-prepare-transaction
+    title: "PREPARE TRANSACTION (PostgreSQL documentation)"
+    authors: []
+    publisher: PostgreSQL Global Development Group
+    type: docs
+    tier: 2
+    url: https://www.postgresql.org/docs/current/sql-prepare-transaction.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: PostgreSQL
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [two-phase-commit, prepared-transactions, xa, in-doubt-transactions, transaction-manager]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "PostgreSQL 19 (current on 2026-12-12); PostgreSQL 18 page compared and read the same in the sections checked"
+    notes: "Gap distributed-transactions (P1-078). NO-DATE: versioned manual page, no per-page date. NO-AUTHOR: corporate documentation. License: the legal notice page (postgresql.org/docs/current/legalnotice.html) reopened 2026-12-12 gives the PostgreSQL License text (permission to use, copy, modify and distribute the software and its documentation with the notice retained); footer: Copyright 1996-2026 The PostgreSQL Global Development Group. Whole page read: what prepared state stores, COMMIT PREPARED and ROLLBACK PREPARED from any session, restrictions, caution on long-lived prepared transactions (locks, VACUUM, wraparound), max_prepared_transactions=0, XA mention. Participant side only: no coordinator, no blocking discussion. Notes: references/notes/pg-docs-prepare-transaction.md."
+
+  - id: gray-lamport-consensus-commit-2004
+    title: "Consensus on Transaction Commit"
+    authors: [Jim Gray, Leslie Lamport]
+    publisher: Microsoft Research (technical report MSR-TR-2003-96), via arXiv
+    type: paper
+    tier: 3
+    url: https://arxiv.org/abs/cs/0408036
+    doi: 10.48550/arXiv.cs/0408036
+    published: "2004-08"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [two-phase-commit, atomic-commit, blocking, paxos-commit, transaction-manager, resource-manager]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "arXiv cs/0408036v1"
+    notes: "Gap distributed-transactions (P1-078). arXiv page: 'Submitted on 14 Aug 2004', report number MSR-TR-2003-96, arXiv-issued DOI 10.48550/arXiv.cs/0408036 (the DOI on the page; this is the arXiv preprint's DOI, not a journal DOI); the PDF title page says 1 January 2004, revised 19 April 2004. The page's license link points to arXiv's 'assumed non-exclusive license to distribute' (arxiv.org/licenses/assumed-1991-2003, opened); that is a distribution license for arXiv only, not an open license, so all-rights-reserved. Read (PDF text layer): abstract, 1, 2 and 3.1-3.3 (transaction commit requirements, Two-Phase Commit protocol, its message and write cost, its blocking problem); section 4 onward (Paxos Commit) and the TLA+ appendix were not read. Whether and where a journal version appeared was not verified. Clear free explanation of 2PC; only sections 2-3 are beginner-usable. Notes: references/notes/gray-lamport-consensus-commit-2004.md."
