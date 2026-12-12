@@ -27,7 +27,7 @@ sections_read: ["InfoQ page: summary, bio, metadata", "All 73 slides of the deck
 | --- | --- | --- |
 | 5 page loads x 40 resources: about 18% of users see at least one response beyond the 99.9th percentile | slides 25-26 | Arithmetic on stated assumption, independent requests |
 | 100 req/s system stalled for 100 s: naive average 10.9 ms vs real 99.99th percentile about 100 s | slides 40-42 | Illustration of coordinated omission |
-| Mean 0.06 ms, std dev 0.21 ms, 99.999th percentile about 184 sigma from the mean | slides 35-36 | Example from the author's data |
+| Mean 0.06 ms, std dev 0.21 ms, 99.999th percentile about 184 sigma from the mean | slide 36 (slide 35 is the plain chart) | Example from the author's data |
 
 ## Relevant to concepts
 

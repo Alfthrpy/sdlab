@@ -18,7 +18,7 @@ sections_read: ["3.4 Transactions (whole page)"]
 - (3.4, syntax) A transaction block is BEGIN ... COMMIT. Without BEGIN, each statement runs in its own implicit transaction. Some client libraries open and commit transactions automatically on your behalf.
 - (3.4, ROLLBACK) ROLLBACK instead of COMMIT cancels all changes made so far in the block.
 - (3.4, error state) After an error inside a block the transaction is not over; it sits in an aborted state where only COMMIT or ROLLBACK are accepted, and both of them then just roll back.
-- (3.4, savepoints) SAVEPOINT / ROLLBACK TO let you throw away a part of a transaction and keep the rest; rolling back to a savepoint is also the one way to continue after an error without discarding the whole block.
+- (3.4, savepoints) SAVEPOINT / ROLLBACK TO let you throw away a part of a transaction and keep the rest. (The page says that after an error the transaction only accepts COMMIT or ROLLBACK; that savepoints are a way to continue after an error is outside knowledge, not stated on this page.)
 
 ## Citable numbers & facts
 

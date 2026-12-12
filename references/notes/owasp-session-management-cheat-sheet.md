@@ -35,5 +35,5 @@ sections_read: ["Introduction", "Session ID Properties", "Session Management Imp
 ## Warnings
 
 - CC BY-SA 4.0: an adaptation must be released under the same license (ShareAlike).
-- No scaling comparison and no mention of sticky sessions or load balancers.
+- No scaling comparison and no discussion of load balancers; sticky sessions appear only in passing in the WAF section.
 - The sheet also covers JWT/localStorage advice and WAF measures that are outside the course scope.

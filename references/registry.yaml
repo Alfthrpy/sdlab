@@ -4114,7 +4114,7 @@ sources:
     notes: "Gap transactions-acid (P1-079). NO-DATE: versioned manual page. NO-AUTHOR: corporate documentation. License: PostgreSQL License via the legal notice page reopened 2026-12-12; footer Copyright 1996-2026 PGDG. Whole page read (three short paragraphs plus a tip): log first and only then change data files, so commit needs only one sequential WAL flush; roll-forward recovery (REDO) after a crash; one fsync can commit several concurrent transactions; WAL also enables online backup and point-in-time recovery. Short and conceptual; read with pg-docs-wal-reliability (what can go wrong below fsync) and pg-docs-wal-async-commit (turning the guarantee down on purpose). Notes: references/notes/pg-docs-wal-intro.md."
 
   - id: pg-docs-wal-reliability
-    title: "PostgreSQL 19 Documentation: 28.1. Reliability (Reliability and the Write-Ahead Log)"
+    title: "PostgreSQL 19 Documentation: 28.1. Reliability"
     authors: []
     publisher: PostgreSQL Global Development Group
     type: docs
@@ -4209,7 +4209,7 @@ sources:
     topics: [cache-stampede, request-collapsing, cache-lock, probabilistic-revalidation, stale-while-revalidate, thundering-herd]
     status: candidate
     verified_on: "2026-12-12"
-    notes: "Gap cache-stampede-hot-keys (P1-079). Byline: Thibault Meunier; the page header date is December 26, 2024 and lists a 10 minute read. Footer: '(c) 2026 Cloudflare, Inc.'; no content license stated, so all-rights-reserved (the code snippets on the page are shown without a license either). Operator post by an engineer at a company that runs a large cache network, though the example is a toy image service on Cloudflare Workers, not a production incident. Whole post read (raw HTML via curl, converted to text): the stampede definition with 10 requests per second against an origin that handles 1; early revalidation; the cache lock as the usual fix and its costs (extra latency, the lock service can fail); a fixed-probability approach; a time-dependent probability table; the exponential form taken from the Vattani et al. paper (registered as vattani-cache-stampede-vldb15); and the caveat that a CDN cache or built-in stale-while-revalidate usually makes this unnecessary. Code is JavaScript for Workers, not needed for the lesson. Notes: references/notes/cloudflare-blog-sometimes-i-cache-2024.md."
+    notes: "Gap cache-stampede-hot-keys (P1-079). Byline: Thibault Meunier; the page header date is December 26, 2024 and lists a 10 minute read. Footer: '(c) 2026 Cloudflare, Inc.'; no content license stated, so all-rights-reserved (the code snippets on the page are shown without a license either). Operator post by an engineer at a company that runs a large cache network, though the worked example is a small image service on Cloudflare Workers, not an incident (the post says the approach runs in a production worker implementation but gives no measurements). Whole post read (raw HTML via curl, converted to text): the stampede definition with 10 requests per second against an origin that handles 1; early revalidation; the cache lock as the usual fix and its costs (extra latency, the lock service can fail); a fixed-probability approach; a time-dependent probability table; the exponential form taken from the Vattani et al. paper (registered as vattani-cache-stampede-vldb15); and the caveat that a CDN cache or built-in stale-while-revalidate usually makes this unnecessary. Code is JavaScript for Workers, not needed for the lesson. Notes: references/notes/cloudflare-blog-sometimes-i-cache-2024.md."
 
   - id: aws-elasticache-performance-efficiency-pillar
     title: "Amazon ElastiCache Well-Architected Lens Performance Efficiency Pillar"
@@ -4248,15 +4248,15 @@ sources:
     status: candidate
     verified_on: "2026-12-12"
     version: "Django 6.1 (the page canonical link is /en/6.1/; /en/stable/ served the same page on 2026-12-12)"
-    notes: "Gap stateless-services-sessions (P1-079). NO-AUTHOR: project documentation. NO-DATE: versioned docs page. Footer: '(c) 2005-2026 Django Software Foundation and individual contributors. Django is a registered trademark of the Django Software Foundation.'; no content license stated on the page, and I did not open the project repository license, so all-rights-reserved with no license stated. Official docs of the framework, so Tier 2. Read (raw HTML via curl, converted to text): the introduction, the session engine options (database, cached, cached_db, file, signed cookies) with their stated trade-offs, the cookie-backend warnings (signed but not encrypted, no freshness guarantee so replay and no invalidation on logout, the 4096-byte cookie limit), and the serialization security note; the long API reference part (dictionary methods, expiry, testing, settings) was skimmed. It compares storage backends concretely but says nothing about sticky sessions or load balancers. Notes: references/notes/django-docs-sessions.md."
+    notes: "Gap stateless-services-sessions (P1-079). NO-AUTHOR: project documentation. NO-DATE: versioned docs page. Footer: '(c) 2005-2026 Django Software Foundation and individual contributors. Django is a registered trademark of the Django Software Foundation.'; no content license stated on the page, and the repository license (django/django LICENSE, BSD-3-Clause for the repository, checked by the verifier 2026-12-12) is not in the registry license list and was not shown to cover the docs text, so all-rights-reserved with no license stated is kept. Official docs of the framework, so Tier 2. Read (raw HTML via curl, converted to text): the introduction, the session engine options (database, cached, cached_db, file, signed cookies) with their stated trade-offs, the cookie-backend warnings (signed but not encrypted, no freshness guarantee so replay and no invalidation on logout, the 4096-byte cookie limit), and the serialization security note; the long API reference part (dictionary methods, expiry, testing, settings) was skimmed. It compares storage backends concretely but says nothing about sticky sessions or load balancers. Notes: references/notes/django-docs-sessions.md."
 
   - id: aws-alb-sticky-sessions
-    title: "Sticky sessions for your Application Load Balancer (section of: Edit target group attributes for your Application Load Balancer)"
+    title: "Edit target group attributes for your Application Load Balancer (section: Sticky sessions)"
     authors: []
     publisher: Amazon Web Services (Elastic Load Balancing User Guide)
     type: docs
     tier: 2
-    url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+    url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html#sticky-sessions
     doi: null
     published: null
     accessed: "2026-12-12"
@@ -4313,7 +4313,7 @@ sources:
     title: "Map your capacity envelope and apply the results (Grafana k6 learning path: Find your system's limits)"
     authors: []
     publisher: Grafana Labs (Grafana Learn)
-    type: docs
+    type: article
     tier: 2
     url: https://grafana.com/docs/learning-paths/find-k6-limits/map-capacity-envelope/
     doi: null
@@ -4326,4 +4326,4 @@ sources:
     topics: [load-testing, capacity-envelope, headroom, stress-test, breakpoint-test, autoscaling-threshold]
     status: candidate
     verified_on: "2026-12-12"
-    notes: "Gap capacity-headroom (P1-079). NO-AUTHOR: vendor documentation. NO-DATE: no date on the page. Footer: 'Copyright 2026 (c) Grafana Labs'; no content license on the page, and I did not open the Grafana docs repository, so all-rights-reserved with no license stated. Doubtful tier: this is the vendor's own learning path for its k6 tool (the example numbers come from its QuickPizza demo app), so Tier 2 as official documentation is a judgment call, and the page ends with a link list for the vendor's products. Whole page read (a two-minute step; the earlier steps of the path, the stress and breakpoint test steps, were not opened): degradation point versus breakpoint, a zone table (normal, degradation, outer bound), and three uses of the measured envelope with explicit rules of thumb: scale out at about 75 percent of the degradation point (or about 70 percent of the breakpoint when no degradation was seen), alert below the outer bound, keep target traffic in the normal zone with margin. The percentages are the page's examples, not a standard. Notes: references/notes/grafana-k6-map-capacity-envelope.md."
+    notes: "Gap capacity-headroom (P1-079). NO-AUTHOR: vendor documentation. NO-DATE: no date on the page. Footer: 'Copyright 2026 (c) Grafana Labs'; no content license on the page, and I did not open the Grafana docs repository, so all-rights-reserved with no license stated. Doubtful tier: this is the vendor's own learning path for its k6 tool (the example numbers come from its QuickPizza demo app), so Tier 2 as official documentation is a judgment call, and the page ends with a link list for the vendor's products. Whole page read (a two-minute step; the earlier steps of the path, the stress and breakpoint test steps, were not opened): degradation point versus breakpoint, a zone table (normal, degradation, outer bound), and three uses of the measured envelope with explicit rules of thumb: scale out at about 75 percent of the degradation point (or about 70 percent of the breakpoint when no degradation was seen), alert below the outer bound, keep target traffic in the normal zone with margin. The percentages are the page's examples, not a standard. Notes: references/notes/grafana-k6-map-capacity-envelope.md. Verifier 2026-12-12: this is a two-minute step of a vendor tutorial, so type is article; Tier 2 holds only as first-party vendor material, so do not approve it without a stronger companion source. The Grafana docs repo license was not checked."

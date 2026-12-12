@@ -25,7 +25,7 @@ sections_read: ["Whole post: intro, Background, Setup, Expectation about cache r
 | Fact | Location | Context note |
 | --- | --- | --- |
 | Example: 10 req/s on a popular key, origin handles 1 req/s | Background | Toy numbers, good for a lab |
-| Revalidation window 5 minutes before a 1 day TTL | Setup | Example setting |
+| Revalidation window 5 minutes before a 1 day TTL | Expectation about cache revalidation | Example setting |
 | P(at least one early refresh) = 1 - (1 - p)^(r x t) | First dive into probabilities | Simple probability a learner can compute |
 
 ## Relevant to concepts
@@ -34,6 +34,6 @@ sections_read: ["Whole post: intro, Background, Setup, Expectation about cache r
 
 ## Warnings
 
-- It is a toy service on one vendor's platform, not an incident or a measured production result.
+- The worked example is a small image service on one vendor's platform; the post says the approach was used in a production worker implementation but gives no measurements or incident.
 - It covers a single hot item expiring; it says nothing about a hot key overloading one cache node.
 - No license stated (all rights reserved); do not copy code or figures.

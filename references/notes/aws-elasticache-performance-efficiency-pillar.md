@@ -27,7 +27,7 @@ sections_read: ["PE 2: How are you distributing work across your ElastiCache clu
 
 ## Relevant to concepts
 
-- `cache-stampede-hot-keys`: confirms the objective's mitigations (replicate the key, use a local cache) with a vendor's own wording and shows that adding shards does not help one hot key. Pair with nishtala-memcache-nsdi13 (3.2.3, 3.3) for the reasoning and numbers.
+- `cache-stampede-hot-keys`: confirms the objective's mitigations (replicate the key, use a local cache) with a vendor's own wording and its advice is key replication; the course's own inference is that adding shards does not split the traffic of one hot key (not stated on the page). Pair with nishtala-memcache-nsdi13 (3.2.3, 3.3) for the reasoning and numbers.
 
 ## Warnings
 
