@@ -2,7 +2,7 @@
 source: gray-lamport-consensus-commit-2004
 read_by: agent
 date: 2026-12-12
-sections_read: ["Abstract", "1 Introduction", "2 Transaction Commit", "3 Two-Phase Commit (3.1 to 3.3)", "4 Paxos Commit (not read)", "5 to 7 (not read)", "Appendix (not read)"]
+sections_read: ["Abstract", "1 Introduction", "2 Transaction Commit", "3 Two-Phase Commit (3.1 to 3.3)"]
 ---
 
 # Notes: Consensus on Transaction Commit (Gray and Lamport, MSR-TR-2003-96)

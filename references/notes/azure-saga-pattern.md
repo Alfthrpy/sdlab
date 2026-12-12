@@ -11,7 +11,7 @@ sections_read: ["intro", "Context and problem", "Solution (key concepts, choreog
 
 ## Key points
 
-- (Context and problem) In a single database, ACID is provided by the engine. With one database per service it is not, and the page says two-phase commit style transactions are often a poor fit for such architectures, which is why sagas are proposed.
+- (Context and problem) In a single database, ACID is provided by the engine. With one database per service it is not, and the page names two-phase commit style transactions next to the saga pattern in a sentence that reads garbled in the source; reading it as 'two-phase commit is a poor fit here' is the reviewer's interpretation.
 - (Solution) A saga splits a business transaction into local transactions, each committed inside one service; each step triggers the next through an event or message, and if a step fails, compensating transactions reverse the earlier committed steps.
 - (Key concepts) The page sorts steps into three kinds: compensable (can be undone by a counter-action), the pivot (no way back once it succeeds, so everything after it has to finish), and retryable steps after the pivot, which must be idempotent so the saga can always reach its end.
 - (Choreography) Services react to each other's events with no coordinator. Good for small workflows with few services; drawbacks are that the flow is hard to follow as steps are added, risk of cyclic dependencies between participants, and hard integration testing.
@@ -25,7 +25,7 @@ sections_read: ["intro", "Context and problem", "Solution (key concepts, choreog
 
 | Fact | Location | Context note |
 | --- | --- | --- |
-| Step taxonomy: compensable, pivot, retryable | Key concepts in the Saga pattern | Terminology also appears in Richardson's book; useful for a lesson diagram |
+| Step taxonomy: compensable, pivot, retryable | Key concepts in the Saga pattern | Useful for a lesson diagram |
 | Choreography vs orchestration trade-off table | Choreography / Orchestration | Pros and cons stated qualitatively |
 
 ## Relevant to concepts

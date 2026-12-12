@@ -2,7 +2,7 @@
 source: rfc-9293-tcp
 read_by: agent
 date: 2026-12-12
-sections_read: ["3.5 Establishing a Connection (3.5 intro, Figures 6 to 8)", "3.6 Closing a Connection", "3.6.1 Half-Closed Connections", "3.4.1 first paragraph (connection reuse and TIME-WAIT)"]
+sections_read: ["3.5 Establishing a Connection (3.5 intro, Figures 6 to 8)", "3.5.1 half-open paragraph", "3.6 Closing a Connection", "3.6.1 Half-Closed Connections", "3.4.1 first paragraph (connection reuse and TIME-WAIT)"]
 ---
 
 # Notes: RFC 9293, Transmission Control Protocol (TCP)

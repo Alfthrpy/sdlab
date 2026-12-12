@@ -31,5 +31,5 @@ sections_read: ["intro", "TLS handshake", "Configuring TLS", "Server authenticat
 
 ## Warnings
 
-- Lists what the handshake agrees on but not the message exchange, how many network round trips it adds, or session resumption; use rfc-8446-tls13 section 2 for that.
+- Lists what the handshake agrees on but not the message exchange, how many network round trips it adds, or session resumption; use rfc-9846-tls13 section 2 for that.
 - Web-security oriented: aimed at site owners, not at backend latency analysis.

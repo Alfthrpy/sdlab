@@ -40,6 +40,6 @@ sections_read: ["Abstract", "1 Introduction", "2 User Facilities", "3 Saving Cod
 
 ## Warnings
 
-- 1987 single-database setting: the saga manager lives inside or beside one DBMS; there are no microservices, message brokers or network partitions. Modern use in microservices is an adaptation (see azure-saga-pattern and microservices-io-saga).
+- 1987 setting centred on one DBMS (the intro's example mentions several airline databases): the saga manager lives inside or beside one DBMS; there are no microservices, message brokers or network partitions. Modern use in microservices is an adaptation (see azure-saga-pattern and microservices-io-saga).
 - Scanned report: the title page misspells the first author's surname; the Princeton catalogue page gives the correct names. No license is stated; the page footer is a Princeton copyright line.
 - Not peer-reviewed in this form (technical report); a conference version exists but its DOI was not verified here, so none is recorded.

@@ -2,7 +2,7 @@
 source: stripe-blog-rate-limiters
 read_by: agent
 date: 2026-12-12
-sections_read: ["Rate limiters and load shedders", "Using different kinds of rate limiters in concert", "Building rate limiters in practice", "Conclusion"]
+sections_read: ["Introduction", "Rate limiters and load shedders", "Using different kinds of rate limiters in concert", "Building rate limiters in practice", "Conclusion"]
 ---
 
 # Notes: Scaling your API with rate limiters (Stripe, 2017)

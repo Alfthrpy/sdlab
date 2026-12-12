@@ -18,7 +18,7 @@ sections_read: ["Context", "Problem", "Forces", "Solution", "Example: choreograp
 - (Examples) Order creation: in the choreography version the order service creates a PENDING order and emits an event, the customer service tries to reserve credit and emits the outcome, and the order service approves or rejects. In the orchestration version a saga orchestrator creates the order, commands the customer service to reserve credit, and approves or rejects on the reply.
 - (Resulting context) Benefit: consistency across services without distributed transactions. Drawbacks: no automatic rollback (compensations must be written), and no isolation, so concurrent sagas can produce anomalies that need countermeasures (design techniques, detailed in the author's book, which was not read).
 - (Resulting context) Further issues: a service has to change its own data and emit its message as one atomic act (the page points to event sourcing or the transactional outbox), and a client that starts a saga through a synchronous request needs a way to learn the outcome: wait for completion, poll with the order id, or receive a callback or event.
-- (Related patterns) Links to transactional outbox, event sourcing, and idempotent consumer style patterns.
+- (Related patterns) Links to database per service, event sourcing, transactional outbox, aggregates and domain events, and command-side replica.
 
 ## Citable numbers & facts
 

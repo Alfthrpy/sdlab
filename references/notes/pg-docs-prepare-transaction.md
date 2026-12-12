@@ -28,7 +28,7 @@ sections_read: ["PREPARE TRANSACTION (whole reference page)"]
 
 ## Relevant to concepts
 
-- `distributed-transactions`: shows the database-side "prepare" half of two-phase commit, and the operational cost of in-doubt transactions (held locks, vacuum blocked, wraparound risk).
+- `distributed-transactions`: shows the database-side "prepare" half of two-phase commit, and the operational cost of transactions left in the prepared state (the course's label for them: in-doubt transactions; the page does not use that term) (held locks, vacuum blocked, wraparound risk).
 - `transactions-acid`: durability of a prepared state across crash.
 
 ## Warnings
