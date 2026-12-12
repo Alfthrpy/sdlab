@@ -444,15 +444,15 @@ sources:
     url: https://12factor.net/
     doi: null
     published: "2017"
-    accessed: "2026-11-12"
+    accessed: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [0]
     topics: [deploys, configuration, logging, stateless-processes, backing-services, dev-prod-parity]
     status: approved
-    notes: "CONFLICT: the 12factor.net footer says 'Copyright 2026 Salesforce, Inc. All rights reserved' and states no content license, while the github.com/heroku/12factor README says 'Released under the MIT License' and its LICENSE file has MIT text (Copyright (c) 2012 Adam Wiggins), opened 2026-11-12. Unresolved whether MIT covers the published site text (reopened 2026-11-12: site footer still shows only Salesforce copyright), so the conservative reading all-rights-reserved is recorded. Published 2017 is the page's 'Last updated 2017'; original publication date not seen. Only the factor list page was read; per-factor subpages were not opened. Written for PaaS-style apps, so some factors need translating to a plain VPS."
-    verified_on: "2026-11-12"
+    notes: "CONFLICT: the 12factor.net footer says 'Copyright 2026 Salesforce, Inc. All rights reserved' and states no content license, while the heroku/12factor LICENSE file (re-opened 2026-12-12 through raw.githubusercontent.com) has MIT text, Copyright (c) 2012 Adam Wiggins, granting rights over the 'Software and associated documentation files'. The earlier note that the repo README says 'Released under the MIT License' could not be re-checked: raw README paths on both main and master returned 404 on 2026-12-12 and github.com pages were not reachable. Unresolved whether MIT covers the published site text (site footer unchanged), so the conservative reading all-rights-reserved is recorded. Published 2017 is the page's 'Last updated 2017'; original publication date not seen. Re-read 2026-12-12 beyond the factor list: VI Processes (stateless, share-nothing processes; local memory and disk only as a single-request cache; sticky sessions called a violation; session state belongs in a store with expiry such as Memcached or Redis), VIII Concurrency (scale out via the process model, a single process can only grow so large), IX Disposability (fast start, graceful shutdown on SIGTERM, robust to sudden death) were read in full; backing-services and config were only opened, not read closely; the other factor pages were not opened. Written for PaaS-style apps, so some factors need translating to a plain VPS. The Processes page is a short argument by assertion: it states the rule and the one reason (many processes, restarts), without comparing session storage options. Notes: references/notes/twelve-factor-app.md."
+    verified_on: "2026-12-12"
 
   - id: gregg-use-method
     title: "The USE Method"
@@ -635,15 +635,15 @@ sources:
     url: https://nickcraver.com/blog/2016/02/17/stack-overflow-the-architecture-2016-edition/
     doi: null
     published: "2016-02-17"
-    accessed: "2026-11-12"
+    accessed: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [0]
     topics: [scale-up, vertical-scaling, case-study]
     status: approved
-    notes: "Replaces the rejected third-party summary (High Scalability, 2009), which was removed from the registry. First-person account by an engineer describing the infrastructure he works on (the page does not state his job title). Footer shows only '2026', no license; the stackoverflow.blog mirror is an excerpt with 'Site design / logo (c) 2026 Stack Exchange Inc.'. Sections: Ground Rules, The Internets, Load Balancers (HAProxy), Web Tier, Service Tier, Cache & Pub/Sub (Redis), Websockets, Search (Elasticsearch), Databases (SQL Server), Libraries. Data is from 2016 and the fleet is not single-server (several web and SQL servers); use only as evidence that a small, well-tuned fleet on big hardware serves very large traffic. Only the top of the page was summarized by the fetch tool; read it fully before approval."
-    verified_on: "2026-11-12"
+    notes: "Replaces the rejected third-party summary (High Scalability, 2009), which was removed from the registry. First-person account by an engineer describing the infrastructure he works on (the page does not state his job title). Footer shows only '2026', no license; the stackoverflow.blog mirror is an excerpt with 'Site design / logo (c) 2026 Stack Exchange Inc.'. READ IN FULL on 2026-12-12 (raw HTML via curl, converted to text; images and charts are not in the text). Single-server evidence is weak and limited: the 2016 fleet is 11 IIS web servers (9 primary), 4 SQL Server machines (2 clusters, each one master plus replicas), 2 Redis, 3 tag engine, 3 Elasticsearch and 4 HAProxy servers, all redundant across two data centers. The only single-server statements are: the author says the site now needs only one web server (tested unintentionally a few times, 'it works, not a good idea'), the multi-tenant Q&A application could run on one application pool on one server, and the SQL master of each cluster takes almost all the load. Usable numbers for sizing: one day in February 2016 had 209 million HTTP requests (about 2,400 per second averaged over the day, my arithmetic), 66 million page loads, 505 million SQL queries from HTTP requests, 5.8 billion Redis hits, 22.7 ms average question page render; the web tier is deliberately overprovisioned for rolling builds, headroom and redundancy (also relevant to capacity-headroom); Redis instances stay under 2 percent CPU at about 160 billion operations per month; database servers have 384 or 768 GB of RAM and PCIe SSDs. Use only as evidence that a small, well-tuned fleet on big hardware serves very large traffic; it is not a single-server case study and gives no users-to-RPS conversion. Not all sections were equally detailed: DNS and network, load balancers, web and service tiers, Redis, websockets, search, databases and the library list were all read."
+    verified_on: "2026-12-12"
 
   - id: sre-book-slo-ch4
     title: "Site Reliability Engineering, Chapter 4: Service Level Objectives"
@@ -846,15 +846,15 @@ sources:
     url: https://www.infoq.com/presentations/latency-response-time/
     doi: null
     published: "2016-03-26"
-    accessed: "2026-11-12"
+    accessed: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [1]
     topics: [latency-measurement, percentiles, coordinated-omission, benchmarking]
     status: approved
-    notes: "Page opened (abstract only; the video was not watched in this session). Speaker Gil Tene, CTO of Azul Systems. InfoQ footer: copyright 2006-2026 C4Media Inc., no separate license for the talk. Date shown on the page is March 26, 2016. Needs a full viewing before any claims are taken from it."
-    verified_on: "2026-11-12"
+    notes: "Re-opened 2026-12-12. InfoQ page shows: talk title, duration 54:23, a summary, speaker bio (Gil Tene, CTO and co-founder of Azul Systems), the line 'Recorded at: Mar 26, 2016', the conference tag QCon San Francisco 2015, and the footer 'InfoQ.com and all content copyright 2006-2026 C4Media Inc.'; no separate license for the talk and no transcript on the page. The VIDEO WAS NOT WATCHED. What was read: all 73 slides of the deck shown on the page (slide images downloaded from the page and viewed; each carries '(c) 2015 Azul Systems, Inc.'). Topics on the slides: why average and max-free percentile charts hide problems, why percentiles cannot be averaged, arithmetic on how many page loads hit the 99th percentile, HdrHistogram, response time versus service time, coordinated omission in load generators and in timing code, a worked 100 second stall example, and comparing systems by full percentile curves at fixed throughput (sustainable throughput). Slides without the spoken commentary: intent behind some charts is inferred from slide text, so claims must stay with what the slides state. The probability figures on slides 25 to 27 are arithmetic on the slide's stated assumptions (5 page loads of 40 resources each). A PDF copy of the deck on InfoQ's download path returned 403 and was not used. Notes: references/notes/tene-how-not-to-measure-latency.md."
+    verified_on: "2026-12-12"
 
   - id: highscalability-back-of-envelope-2011
     title: "Google Pro Tip: Use Back-of-the-envelope-calculations to Choose the Best Design"
@@ -1151,15 +1151,15 @@ sources:
     url: https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala
     doi: null
     published: "2013-04"
-    accessed: "2026-11-12"
+    accessed: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [2]
     topics: [cache, memcached, invalidation, scaling]
     status: approved
-    notes: "NSDI '13, Lombard IL, pp. 385-398, ISBN 978-1-931971-00-3. Page shows (c) USENIX and says papers are freely available once the event begins; no paper-specific license (USENIX says it is 'committed to Open Access' and papers are freely available; no license named), so treated as all-rights-reserved, read freely, rewrite only. Only the abstract page was opened, not the PDF. Beyond the Unit 2 level in full; the leases and thundering-herd parts are the useful bit later."
-    verified_on: "2026-11-12"
+    notes: "NSDI '13, Lombard IL, pp. 385-398, ISBN 978-1-931971-00-3. Page shows (c) USENIX and an Open Access statement (papers freely available to everyone once the event begins); no paper-specific license is named, so all-rights-reserved, read freely, rewrite only. No DOI on the page. Re-read 2026-12-12: the abstract page and the full paper PDF linked from it (https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf), read in full from the PDF text layer, sections 1 to 9 and the reference list. Parts that matter for cache-stampede-hot-keys: 3.2.1 leases (a per-key token against stale sets and thundering herds; by default one token per key every 10 seconds; one week of herd-prone keys saw a peak of 17K database queries per second without leases and 1.3K with them), 3.2.3 replication within pools (replicate a key family when requests are huge relative to one server and the data set is small), 3.3 Gutter pool (rehashing keys of a failed server can overload the next one because a single key can be 20 percent of a server's requests), section 4 (popular items get hotter as web servers are added) and 4.3 cold cluster warmup. The rest (UDP versus TCP, mcrouter, incast, regional pools, invalidation pipeline, remote markers, memcached internals, workload statistics) is beyond Unit 2. Facebook scale, 2013, memcached-specific; hot-key content is a few paragraphs inside a large paper, so it supports the objective but is not a dedicated hot-key explanation. Notes: references/notes/nishtala-memcache-nsdi13.md."
+    verified_on: "2026-12-12"
 
   - id: maglev-nsdi16
     title: "Maglev: A Fast and Reliable Software Network Load Balancer"
@@ -2587,17 +2587,17 @@ sources:
     type: paper
     tier: 3
     url: https://www.cs.princeton.edu/courses/archive/spring22/cos418/papers/flp.pdf
-    doi: null
+    doi: 10.1145/3149.214121
     published: "1985-04"
-    accessed: "2026-11-12"
-    verified_on: "2026-11-12"
+    accessed: "2026-12-12"
+    verified_on: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [5]
     topics: [flp-impossibility, consensus, asynchrony, crash-failures]
     status: approved
-    notes: "Opened a course-hosted scan (Princeton COS 418) with an OCR text layer; first page prints 'Journal of the ACM, Vol. 32, No. 2, April 1985, pp. 374-382', '1985 ACM', and an ACM fee-free copying permission notice, and says the work was first presented at the 2nd ACM PODS, March 1983. Abstract: every protocol for consensus in an asynchronous system has a possible non-terminating run even with one faulty process. An MIT tech report version (MIT-LCS-TR-282, September 1982) exists at dspace.mit.edu/handle/1721.1/149560 (landing page opened, no license stated). Only the first page and abstract were read; the proof was not. DOI not verified from an opened page, so doi: null. Reopened 2026-11-12; first page and ACM notice confirmed."
+    notes: "Course-hosted scan (Princeton COS 418, 9 pages) with an OCR text layer; first page prints 'Journal of the ACM, Vol. 32, No. 2, April 1985, pp. 374-382', '1985 ACM', and an ACM fee-free copying permission notice (copy without fee for non-commercial distribution with the ACM notice; otherwise permission required), and says the work was first presented at the 2nd ACM PODS, March 1983. Read IN FULL on 2026-12-12 from the PDF text layer: abstract, sections 1 to 5 (system model, lemmas 1 to 3, the main theorem, the initially-dead-processes protocol, conclusion) and the reference list. The proof was followed at the level of its structure (bivalent configurations, the stage-by-stage run that never decides), not verified line by line. DOI 10.1145/3149.214121 was confirmed on 2026-12-12 through the Crossref API (title, Journal of the ACM 32(2), pages 374-382, issued 1985-04) and through the doi.org handle record, which points to dl.acm.org/doi/10.1145/3149.214121; the ACM page itself returned 403 and was not opened. An MIT tech report version (MIT-LCS-TR-282, September 1982) exists at dspace.mit.edu/handle/1721.1/149560 (landing page opened earlier, no license stated). Very formal: only sections 1 and 5 and the model assumptions (asynchronous, no clocks, one crash, reliable messages) are beginner-usable. Notes: references/notes/flp-impossibility-1985.md."
 
   # ---- P1-015: Unit 6 production reliability (opened 2026-11-12) ----
 
@@ -4049,3 +4049,281 @@ sources:
     verified_on: "2026-12-12"
     version: "arXiv cs/0408036v1"
     notes: "Gap distributed-transactions (P1-078). arXiv page: 'Submitted on 14 Aug 2004', report number MSR-TR-2003-96, arXiv-issued DOI 10.48550/arXiv.cs/0408036 (the DOI on the page; this is the arXiv preprint's DOI, not a journal DOI); the PDF title page says 1 January 2004, revised 19 April 2004. The page's license link points to arXiv's 'assumed non-exclusive license to distribute' (arxiv.org/licenses/assumed-1991-2003, opened); that is a distribution license for arXiv only, not an open license, so all-rights-reserved. Read (PDF text layer): abstract, 1, 2 and 3.1-3.3 (transaction commit requirements, Two-Phase Commit protocol, its message and write cost, its blocking problem); section 4 onward (Paxos Commit) and the TLA+ appendix were not read. A peer-reviewed journal version exists: 'Consensus on transaction commit', ACM Transactions on Database Systems 31(1), March 2006, pp. 133-160, DOI 10.1145/1132863.1132867 (confirmed on Crossref 2026-12-12; the ACM page was not opened and the TODS text was not read), which supports Tier 3. published is the arXiv submission date. The paper's 2PC starts with a resource manager sending Prepared to the transaction manager, which differs from the textbook coordinator-first description. Clear free explanation of 2PC; only sections 2-3 are beginner-usable. Notes: references/notes/gray-lamport-consensus-commit-2004.md."
+
+  # ---- P1-079: thin-coverage source gaps (estimation, ACID, hot keys and stampede, sessions, headroom), opened 2026-12-12 ----
+
+  - id: sdp-pastebin-usage-estimate
+    title: "Design Pastebin.com (or Bit.ly) (System Design Primer solution)"
+    authors: [Donne Martin]
+    publisher: GitHub (donnemartin/system-design-primer, solutions/system_design/pastebin/README.md)
+    type: repo
+    tier: 5
+    url: https://raw.githubusercontent.com/donnemartin/system-design-primer/master/solutions/system_design/pastebin/README.md
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: CC-BY-4.0
+    usage: adapt-with-attribution
+    access: free
+    units: [1]
+    topics: [estimation, back-of-envelope, qps, storage-estimation, read-write-ratio, capacity]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "raw file on the master branch, read 2026-12-12; no commit id available (the GitHub API and github.com pages were not reachable from this session)"
+    attribution: "Sebagian materi diadaptasi dari 'Design Pastebin.com (or Bit.ly)' (System Design Primer) oleh Donne Martin, CC BY 4.0, https://github.com/donnemartin/system-design-primer/tree/master/solutions/system_design/pastebin. Telah diubah."
+    notes: "Gap back-of-envelope-estimation (P1-079). NO-DATE: the file shows no date (repo created 2017-02 per the existing system-design-primer entry). Read as raw markdown from raw.githubusercontent.com; the github.com page returned 403 in this session, so the canonical github.com path is derived from the repo layout, not opened. License: same repo as system-design-primer; the raw LICENSE.txt (Copyright 2017 Donne Martin, Creative Commons Attribution 4.0 International) was re-opened 2026-12-12 and says the license covers the code and resources in the repo. Read: use cases and constraints, the 'Calculate usage' section (worked arithmetic from 10 million writes per month to storage per month, storage over 3 years, average writes and reads per second, and the 2.5 million seconds per month conversion table). The design sections (step 2 onward) were only skimmed. The Twitter, query-cache, web-crawler and mint solutions in the same repo use the same conversion table and were skimmed for numbers only (the Twitter page: 500 million tweets per day, about 100 thousand reads per second); they are not registered. Limits: it teaches average QPS and storage only; it does not teach a peak-to-average multiplier or bandwidth (QPS times response size), and its numbers are interview-style assumptions, not measurements. Notes: references/notes/sdp-pastebin-usage-estimate.md."
+
+  - id: pg-docs-tutorial-transactions
+    title: "PostgreSQL 19 Documentation: 3.4. Transactions (Tutorial)"
+    authors: []
+    publisher: PostgreSQL Global Development Group
+    type: docs
+    tier: 2
+    url: https://www.postgresql.org/docs/current/tutorial-transactions.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: PostgreSQL
+    usage: rewrite-only
+    access: free
+    units: [3]
+    topics: [transactions, acid, atomicity, durability, rollback, savepoints]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "PostgreSQL 19 (page header: 'PostgreSQL 19 Released!' banner dated November 19, 2026; /current/ served version 19 on 2026-12-12)"
+    notes: "Gap transactions-acid (P1-079). NO-DATE: versioned manual page, no per-page date. NO-AUTHOR: corporate documentation. License: the legal notice page (postgresql.org/docs/current/legalnotice.html) reopened 2026-12-12 gives the PostgreSQL License text (permission to use, copy, modify and distribute the software and its documentation, notice retained); footer: Copyright 1996-2026 PGDG. Whole page read (raw HTML converted to text): the bank-transfer example, a plain definition of atomic (all-or-nothing and invisible while open), a durability guarantee stated in one paragraph (logged to permanent storage before the commit is reported), BEGIN/COMMIT/ROLLBACK, implicit transaction per statement, the aborted state after an error, savepoints. The best beginner text for atomicity and durability; it does not explain how (see pg-docs-wal-intro, sqlite-atomic-commit) and does not use the letters ACID. Notes: references/notes/pg-docs-tutorial-transactions.md."
+
+  - id: pg-docs-wal-intro
+    title: "PostgreSQL 19 Documentation: 28.3. Write-Ahead Logging (WAL)"
+    authors: []
+    publisher: PostgreSQL Global Development Group
+    type: docs
+    tier: 2
+    url: https://www.postgresql.org/docs/current/wal-intro.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: PostgreSQL
+    usage: rewrite-only
+    access: free
+    units: [3]
+    topics: [wal, durability, crash-recovery, redo, fsync, group-commit, pitr]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "PostgreSQL 19 (current on 2026-12-12)"
+    notes: "Gap transactions-acid (P1-079). NO-DATE: versioned manual page. NO-AUTHOR: corporate documentation. License: PostgreSQL License via the legal notice page reopened 2026-12-12; footer Copyright 1996-2026 PGDG. Whole page read (three short paragraphs plus a tip): log first and only then change data files, so commit needs only one sequential WAL flush; roll-forward recovery (REDO) after a crash; one fsync can commit several concurrent transactions; WAL also enables online backup and point-in-time recovery. Short and conceptual; read with pg-docs-wal-reliability (what can go wrong below fsync) and pg-docs-wal-async-commit (turning the guarantee down on purpose). Notes: references/notes/pg-docs-wal-intro.md."
+
+  - id: pg-docs-wal-reliability
+    title: "PostgreSQL 19 Documentation: 28.1. Reliability (Reliability and the Write-Ahead Log)"
+    authors: []
+    publisher: PostgreSQL Global Development Group
+    type: docs
+    tier: 2
+    url: https://www.postgresql.org/docs/current/wal-reliability.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: PostgreSQL
+    usage: rewrite-only
+    access: free
+    units: [3]
+    topics: [durability, fsync, disk-write-cache, torn-page, full-page-writes, checksums, crash-recovery]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "PostgreSQL 19 (current on 2026-12-12)"
+    notes: "Gap transactions-acid (P1-079). NO-DATE: versioned manual page. NO-AUTHOR: corporate documentation. License: PostgreSQL License via the legal notice page reopened 2026-12-12; footer Copyright 1996-2026 PGDG. Whole page read: the caching layers between memory and the platter (OS buffer cache, controller cache with or without a battery, drive cache, SSD caches), partial page writes and full-page images in WAL, CRC-32C on WAL records and default data page checksums, what is not checksummed, ECC memory assumption. Operating-system specific commands (hdparm, sdparm, camcontrol, Solaris format, Windows and macOS settings) are skipped in the notes as too detailed. Strong for 'why durable is harder than it sounds'; advanced for a first read. Notes: references/notes/pg-docs-wal-reliability.md."
+
+  - id: pg-docs-wal-async-commit
+    title: "PostgreSQL 19 Documentation: 28.4. Asynchronous Commit"
+    authors: []
+    publisher: PostgreSQL Global Development Group
+    type: docs
+    tier: 2
+    url: https://www.postgresql.org/docs/current/wal-async-commit.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: PostgreSQL
+    usage: rewrite-only
+    access: free
+    units: [3]
+    topics: [durability, synchronous-commit, asynchronous-commit, wal, group-commit, data-loss-window]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "PostgreSQL 19 (current on 2026-12-12)"
+    notes: "Gap transactions-acid (P1-079). NO-DATE: versioned manual page. NO-AUTHOR: corporate documentation. License: PostgreSQL License via the legal notice page reopened 2026-12-12; footer Copyright 1996-2026 PGDG. Whole page read: synchronous versus asynchronous commit, loss of the most recent commits but not corruption, per-transaction choice via synchronous_commit, the risk window of up to three times wal_writer_delay, how it differs from turning fsync off, and commit_delay as a synchronous group-commit knob. Shows durability as an explicit trade against latency. Notes: references/notes/pg-docs-wal-async-commit.md."
+
+  - id: sqlite-atomic-commit
+    title: "Atomic Commit In SQLite"
+    authors: []
+    publisher: SQLite
+    type: docs
+    tier: 2
+    url: https://www.sqlite.org/atomiccommit.html
+    doi: null
+    published: "2026-04-21"
+    accessed: "2026-12-12"
+    license: public-domain
+    usage: rewrite-only
+    access: free
+    units: [3]
+    topics: [atomic-commit, rollback-journal, fsync, crash-recovery, durability, hot-journal]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap transactions-acid (P1-079). NO-AUTHOR: project documentation. Date is the page's 'last updated' line (2026-04-21). The page itself shows no license; www.sqlite.org/copyright.html (opened 2026-12-12) says all code and documentation in SQLite is dedicated to the public domain by the authors (build scripts may carry other licenses), same basis as sqlite-appropriate-uses; kept rewrite-only. Read from raw HTML converted to text: sections 1 to 5 in full (hardware assumptions, the 12-step single-file commit, rollback with hot journals, multi-file commit with a super-journal), section 8 (crash tests), 9 (what can go wrong) and 10; sections 6 and 7 (extra details and optimizations) were skimmed only (7.6 persistent journal modes read). The page describes rollback-journal mode only; WAL mode in SQLite works differently and is not covered. Single-node, single-writer: shows atomic commit and the cost of fsync without any distributed-systems material. Notes: references/notes/sqlite-atomic-commit.md."
+
+  - id: vattani-cache-stampede-vldb15
+    title: "Optimal Probabilistic Cache Stampede Prevention"
+    authors: [Andrea Vattani, Flavio Chierichetti, Keegan Lowenstein]
+    publisher: VLDB Endowment (Proceedings of the VLDB Endowment, Vol. 8, No. 8, pp. 886-897)
+    type: paper
+    tier: 3
+    url: https://www.vldb.org/pvldb/vol8/p886-vattani.pdf
+    doi: 10.14778/2757807.2757813
+    published: "2015-04"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [cache-stampede, probabilistic-early-expiration, xfetch, cache-lock, thundering-herd, cache-expiry]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "PVLDB 8(8), 41st VLDB conference, August 31 to September 4, 2015, Kohala Coast, Hawaii"
+    notes: "Gap cache-stampede-hot-keys (P1-079). The PDF's first page states: 'This work is licensed under the Creative Commons Attribution-NonCommercial-NoDerivs 3.0 Unported License', Copyright 2015 VLDB Endowment. CC BY-NC-ND 3.0 is not in the validator license list (only the 4.0 ND variant is), so all-rights-reserved is recorded as the closest safe value, with rewrite-only usage; no adaptation. DOI 10.14778/2757807.2757813 was confirmed on Crossref (api.crossref.org) 2026-12-12: title, Proceedings of the VLDB Endowment 8(8), pages 886-897, issued 2015-04; the DOI is not printed on the PDF text I read. Authors' affiliations at publication: Goodreads (Amazon), Sapienza University, Bugsnag. Read from the PDF text layer: abstract, section 1 (stampede definition, three countermeasures: external recomputation, locking, probabilistic early expiration), section 2 (model), section 3 (results), section 5 (implementation notes, the XFetch pseudocode idea) and the start of section 6 (a Goodreads one-week trace); the proofs in section 4 and the appendix, and the later parts of section 6 and 7 were not read closely. Useful for beginners only in sections 1, 3 and 5; the math is optional. Notes: references/notes/vattani-cache-stampede-vldb15.md."
+
+  - id: cloudflare-blog-sometimes-i-cache-2024
+    title: "Sometimes I cache: implementing lock-free probabilistic caching"
+    authors: [Thibault Meunier]
+    publisher: Cloudflare Blog
+    type: article
+    tier: 2
+    url: https://blog.cloudflare.com/sometimes-i-cache/
+    doi: null
+    published: "2024-12-26"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [cache-stampede, request-collapsing, cache-lock, probabilistic-revalidation, stale-while-revalidate, thundering-herd]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap cache-stampede-hot-keys (P1-079). Byline: Thibault Meunier; the page header date is December 26, 2024 and lists a 10 minute read. Footer: '(c) 2026 Cloudflare, Inc.'; no content license stated, so all-rights-reserved (the code snippets on the page are shown without a license either). Operator post by an engineer at a company that runs a large cache network, though the example is a toy image service on Cloudflare Workers, not a production incident. Whole post read (raw HTML via curl, converted to text): the stampede definition with 10 requests per second against an origin that handles 1; early revalidation; the cache lock as the usual fix and its costs (extra latency, the lock service can fail); a fixed-probability approach; a time-dependent probability table; the exponential form taken from the Vattani et al. paper (registered as vattani-cache-stampede-vldb15); and the caveat that a CDN cache or built-in stale-while-revalidate usually makes this unnecessary. Code is JavaScript for Workers, not needed for the lesson. Notes: references/notes/cloudflare-blog-sometimes-i-cache-2024.md."
+
+  - id: aws-elasticache-performance-efficiency-pillar
+    title: "Amazon ElastiCache Well-Architected Lens Performance Efficiency Pillar"
+    authors: []
+    publisher: Amazon Web Services (Amazon ElastiCache User Guide)
+    type: docs
+    tier: 2
+    url: https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/PerformanceEfficiencyPillar.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [hot-keys, key-replication, redis, valkey, cache-sharding, client-side-caching, connection-endpoints]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap cache-stampede-hot-keys (P1-079), hot-key objective. NO-AUTHOR: AWS documentation. NO-DATE: no date on the page (it has no visible last-updated line in the text read). No license text appeared in the page body I read (the footer is rendered by script and was not captured), so no license stated and all-rights-reserved is recorded. Official vendor documentation of a managed cache, so Tier 2; it is a best-practice checklist, not an explanation. Read the PE 2 question ('How are you distributing work across your ElastiCache cluster nodes?') in full; the other questions (monitoring, eviction, data modeling, auto scaling, and so on) were skimmed. The hot-key part is only a few sentences: hot keys can overload the node that holds them, detect them with the --hotkeys option when an LFU eviction policy is set, replicate hot keys across nodes with client-side key naming, avoid very large single keys, and note that server-assisted client-side caching exists. Thin as a teaching source; the Nishtala NSDI 2013 paper (nishtala-memcache-nsdi13) is the explanatory companion. Notes: references/notes/aws-elasticache-performance-efficiency-pillar.md."
+
+  - id: django-docs-sessions
+    title: "Django 6.1 Documentation: How to use sessions"
+    authors: []
+    publisher: Django Software Foundation
+    type: docs
+    tier: 2
+    url: https://docs.djangoproject.com/en/6.1/topics/http/sessions/
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [sessions, signed-cookies, session-store, cache-sessions, stateless-services, session-backends]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "Django 6.1 (the page canonical link is /en/6.1/; /en/stable/ served the same page on 2026-12-12)"
+    notes: "Gap stateless-services-sessions (P1-079). NO-AUTHOR: project documentation. NO-DATE: versioned docs page. Footer: '(c) 2005-2026 Django Software Foundation and individual contributors. Django is a registered trademark of the Django Software Foundation.'; no content license stated on the page, and I did not open the project repository license, so all-rights-reserved with no license stated. Official docs of the framework, so Tier 2. Read (raw HTML via curl, converted to text): the introduction, the session engine options (database, cached, cached_db, file, signed cookies) with their stated trade-offs, the cookie-backend warnings (signed but not encrypted, no freshness guarantee so replay and no invalidation on logout, the 4096-byte cookie limit), and the serialization security note; the long API reference part (dictionary methods, expiry, testing, settings) was skimmed. It compares storage backends concretely but says nothing about sticky sessions or load balancers. Notes: references/notes/django-docs-sessions.md."
+
+  - id: aws-alb-sticky-sessions
+    title: "Sticky sessions for your Application Load Balancer (section of: Edit target group attributes for your Application Load Balancer)"
+    authors: []
+    publisher: Amazon Web Services (Elastic Load Balancing User Guide)
+    type: docs
+    tier: 2
+    url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [2]
+    topics: [sticky-sessions, session-affinity, load-balancer, alb, load-balancing-cookie, stateless-services]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap stateless-services-sessions (P1-079). The requested URL redirected (the page canonical link is docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html) to the combined 'Edit target group attributes' page, in which Sticky sessions is one section; the title above names that section. NO-AUTHOR: AWS documentation. NO-DATE: no date in the page text. No license text in the page body read (footer rendered by script), so no license stated, all-rights-reserved. Read the Sticky sessions section in full plus the routing-algorithm paragraphs that mention stickiness (raw HTML via curl, converted to text); the console/CLI/CloudFormation steps and the other attribute sections (deregistration delay, slow start, and so on) were skipped. Vendor documentation of one product, so what it says about cookies and limits is AWS-specific. States what stickiness is and how the cookie works, but not the downsides (uneven load, session loss when a target goes away is only implied by the re-routing rule); those come from the twelve-factor Processes page. Notes: references/notes/aws-alb-sticky-sessions.md."
+
+  - id: owasp-session-management-cheat-sheet
+    title: "Session Management Cheat Sheet"
+    authors: []
+    publisher: OWASP Cheat Sheet Series
+    type: docs
+    tier: 5
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: CC-BY-SA-4.0
+    usage: adapt-with-attribution
+    access: free
+    units: [2]
+    topics: [sessions, session-id, session-management, cookies, session-expiration, server-side-session-store, session-fixation]
+    status: candidate
+    verified_on: "2026-12-12"
+    attribution: "Diadaptasi dari 'Session Management Cheat Sheet', OWASP Cheat Sheet Series (CC BY-SA 4.0), https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    notes: "Gap stateless-services-sessions (P1-079), risk side of session choices. NO-AUTHOR: the footer credits the 'Cheat Sheets Series Team'. NO-DATE: no last-updated date on the page. Footer (opened 2026-12-12): 'Copyright - Cheat Sheets Series Team - This work is licensed under Creative Commons Attribution-ShareAlike 4.0 International.' ShareAlike: any adaptation must carry CC BY-SA 4.0. Security-focused, not a scaling comparison: it does not compare signed-cookie, shared-store and sticky sessions. It does say the session ID must be meaningless and the session data lives server-side, how to store tokens server-side, cookie attributes, renewal after privilege change, and that expiry and logout must be enforced on the server. Read from raw HTML via curl, converted to text: the introduction, session ID properties, session management implementation, server-side token storage, cookies, session ID life cycle, session expiration and manual expiration; the Web Storage, web worker, additional client-side defenses, attack detection and WAF sections were skimmed or skipped. Notes: references/notes/owasp-session-management-cheat-sheet.md."
+
+  - id: sre-login-capacity-management-2020
+    title: "SRE Best Practices for Capacity Management"
+    authors: [Luis Quesada Torres, Doug Colish]
+    publisher: "USENIX ;login: (Winter 2020, Vol. 45, No. 4, pp. 49-56)"
+    type: article
+    tier: 2
+    url: https://www.usenix.org/publications/login/winter2020/quesada-torres
+    doi: null
+    published: "2020"
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [1]
+    topics: [capacity-planning, headroom, target-utilization, load-testing, redundancy, provisioning]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "PDF linked from the landing page: https://www.usenix.org/system/files/login/articles/login_winter20_10_torres.pdf (pages 49-56 of the issue); the copy at https://sre.google/static/pdf/login_winter20_10_torres.pdf is byte-identical (checked with cmp)"
+    notes: "Gap capacity-headroom (P1-079). The USENIX landing page shows the title, the two authors, 'Winter 2020, Vol. 45, No. 4', the abstract and a PDF download link, footer '(c) USENIX 2026'; the page gives only the issue label 'Winter 2020', so published records just the year 2020. The authors are Google SREs (the article header says so); the Google Research page lists the same article as 'login Usenix Mag., 45(4) (2020)'. No license stated on the landing page, the PDF text or the Google Research page, so all-rights-reserved. Read the whole PDF text (via pdftotext): principles, resource provisioning (target utilization, peak usage, maximum peak utilization, redundancy N+x with worked rps examples, latency-insensitive work, spare for the unknown), capacity planning and forecasting, best practices including load testing, monitoring metrics, the evaluation steps, and the conclusion. It is about large multi-region services, so only the provisioning part (utilization, redundancy arithmetic, load-test caution) fits a single-server course; it gives no formula that turns load-test results into a headroom percentage and no numeric utilization target. Notes: references/notes/sre-login-capacity-management-2020.md."
+
+  - id: grafana-k6-map-capacity-envelope
+    title: "Map your capacity envelope and apply the results (Grafana k6 learning path: Find your system's limits)"
+    authors: []
+    publisher: Grafana Labs (Grafana Learn)
+    type: docs
+    tier: 2
+    url: https://grafana.com/docs/learning-paths/find-k6-limits/map-capacity-envelope/
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [1]
+    topics: [load-testing, capacity-envelope, headroom, stress-test, breakpoint-test, autoscaling-threshold]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap capacity-headroom (P1-079). NO-AUTHOR: vendor documentation. NO-DATE: no date on the page. Footer: 'Copyright 2026 (c) Grafana Labs'; no content license on the page, and I did not open the Grafana docs repository, so all-rights-reserved with no license stated. Doubtful tier: this is the vendor's own learning path for its k6 tool (the example numbers come from its QuickPizza demo app), so Tier 2 as official documentation is a judgment call, and the page ends with a link list for the vendor's products. Whole page read (a two-minute step; the earlier steps of the path, the stress and breakpoint test steps, were not opened): degradation point versus breakpoint, a zone table (normal, degradation, outer bound), and three uses of the measured envelope with explicit rules of thumb: scale out at about 75 percent of the degradation point (or about 70 percent of the breakpoint when no degradation was seen), alert below the outer bound, keep target traffic in the normal zone with margin. The percentages are the page's examples, not a standard. Notes: references/notes/grafana-k6-map-capacity-envelope.md."
