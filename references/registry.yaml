@@ -93,15 +93,15 @@ sources:
     url: https://jepsen.io/consistency
     doi: null
     published: ""
-    accessed: "2026-11-12"
+    accessed: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [3, 5]
     topics: [consistency-models, serializability, linearizability, isolation-anomalies]
     status: approved
-    notes: "NO-AUTHOR: the page names no author (errata contact errata@jepsen.io). NO-DATE: no date. Footer 'Copyright (c) Jepsen, LLC.' with no license terms, so treated as all-rights-reserved. Reopened 2026-11-12: this landing page is only an intro to models, phenomena and dependencies; it lists no models itself (they are on /consistency/models and sub-pages)."
-    verified_on: "2026-11-12"
+    notes: "NO-AUTHOR: the page names no author (errata contact errata@jepsen.io). NO-DATE: no date. Footer 'Copyright (c) Jepsen, LLC.' with no license terms, so treated as all-rights-reserved. Reopened 2026-11-12: this landing page is only an intro to models, phenomena and dependencies; it lists no models itself (they are on /consistency/models and sub-pages). P1-076 (2026-12-12): reopened https://jepsen.io/consistency (whole page read, raw HTML) and confirmed again that it is only the landing page; the hierarchy map and the fundamentals are on /consistency/models, now registered as jepsen-consistency-models-map. Footer unchanged: 'Copyright (c) Jepsen, LLC.', no license terms. Reading notes written (references/notes/jepsen-consistency-models.md). Consider repointing the url to the models page when the concepts are written."
+    verified_on: "2026-12-12"
 
   - id: metastable-failures-hotos21
     title: "Metastable Failures in Distributed Systems"
@@ -1622,15 +1622,15 @@ sources:
     url: https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
     doi: null
     published: "2007-10"
-    accessed: "2026-11-12"
+    accessed: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [3, 5]
     topics: [partitioning, consistent-hashing, leaderless-replication, quorum, vector-clocks, hinted-handoff, key-value, eventual-consistency]
     status: approved
-    notes: "Reopened 2026-11-12 via text extraction of the PDF: first page shows 'SOSP'07 ... Copyright 2007 ACM'. First page: 'SOSP'07, October 14-17, 2007, Stevenson, Washington, USA. Copyright 2007 ACM 978-1-59593-591-5/07/0010'; permission is granted to copy for personal or classroom use without fee, not for profit. Free PDF copy hosted on allthingsdistributed.com (author Werner Vogels' blog). No DOI verified from an opened page, so doi: null. Read via text extraction of the PDF: abstract, 1, 4.2, 4.3 (skimmed), 6.1-6.2; sections 4.4-4.7 (vector clocks, hinted handoff, Merkle trees) were seen as headings only, so those topics are not yet read."
-    verified_on: "2026-11-12"
+    notes: "Reopened 2026-11-12 via text extraction of the PDF: first page shows 'SOSP'07 ... Copyright 2007 ACM'. First page: 'SOSP'07, October 14-17, 2007, Stevenson, Washington, USA. Copyright 2007 ACM 978-1-59593-591-5/07/0010'; permission is granted to copy for personal or classroom use without fee, not for profit. Free PDF copy hosted on allthingsdistributed.com (author Werner Vogels' blog). No DOI verified from an opened page, so doi: null. Read via text extraction of the PDF: abstract, 1, 4.2, 4.3 (skimmed), 6.1-6.2; sections 4.6-4.7 (hinted handoff, Merkle trees) were seen as headings only; 4.4 was read later (see P1-076 below). P1-076 (2026-12-12) re-read: section 4.4 Data Versioning (vector clocks, Figure 3 example, clock truncation), the R/W and vector-clock parts of 4.5, and 6.3 Divergent Versions were read in full from the same PDF (pdftotext raw text). Hinted handoff and Merkle trees (4.6-4.7) are still unread. Gap B9a: this paper is the Tier 3 primary source for vector clocks in practice; its reference [12] for them is Lamport 1978. Reading notes updated."
+    verified_on: "2026-12-12"
 
   - id: bigtable-osdi06
     title: "Bigtable: A Distributed Storage System for Structured Data"
@@ -2239,15 +2239,15 @@ sources:
     url: https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett
     doi: null
     published: "2012-10"
-    accessed: "2026-11-12"
-    verified_on: "2026-11-12"
+    accessed: "2026-12-12"
+    verified_on: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [5]
     topics: [truetime, external-consistency, clock-uncertainty, commit-wait, globally-distributed-database, paxos]
     status: approved
-    notes: "Only the USENIX presentation page (abstract) was opened, not the PDF, so no reading notes. Page shows 'OSDI '12, Hollywood, CA', October 2012, Best Paper; footer is only '(c) USENIX' with a statement that papers are freely available, no per-paper license. The first URL form (osdi-12 with a hyphen) returned 404; this form works. Verifier: open the PDF and confirm the TrueTime sections before approval. Reopened 2026-11-12; authors and OSDI '12 confirmed on the page. USENIX Open Access statement makes the paper freely available but names no license, so recorded as all-rights-reserved (conservative; usage stays rewrite-only). The PDF itself was not opened this pass; the TrueTime sections must be read by the content writer."
+    notes: "Earlier passes opened only the USENIX presentation page (abstract). Page shows 'OSDI '12, Hollywood, CA', October 2012, Best Paper; footer is only '(c) USENIX' with a statement that papers are freely available, no per-paper license. The first URL form (osdi-12 with a hyphen) returned 404; this form works. Reopened 2026-11-12; authors and OSDI '12 confirmed on the page. USENIX Open Access statement makes the paper freely available but names no license, so recorded as all-rights-reserved (conservative; usage stays rewrite-only).  P1-076 (2026-12-12) re-read in full from the PDF at https://www.usenix.org/system/files/conference/osdi12/osdi12-final-16.pdf (link taken from this presentation page; 14 pages; pdftotext raw text): Abstract, section 3 TrueTime, section 4 (4.1.1-4.1.4, 4.2.1-4.2.4), section 5.1-5.3, skimmed 6 and 7. Not read: section 2, 5.4 (F1), appendix A. Gap B9c closed for TrueTime and commit wait; coverage C3 for this source is done except those parts. A search of the extracted PDF text for copyright, permission and license wording found none, so the license stays all-rights-reserved. Reading notes written."
 
   - id: kleppmann-distributed-locking-2016
     title: "How to do distributed locking"
@@ -2353,15 +2353,15 @@ sources:
     url: https://jepsen.io/consistency/models/linearizable
     doi: null
     published: null
-    accessed: "2026-11-12"
-    verified_on: "2026-11-12"
+    accessed: "2026-12-12"
+    verified_on: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [5]
     topics: [linearizability, strict-serializability, sequential-consistency, availability, real-time-order]
     status: candidate
-    notes: "NO-AUTHOR, NO-DATE on the page. Footer: Copyright Jepsen, LLC. Defines linearizability as every operation appearing to take effect at one instant between start and finish, in a real-time-respecting total order, typically per object; says it cannot be totally available or sticky available. Companion to jepsen-consistency-models (landing page; opened and confirmed to be an intro to models, phenomena, dependencies with no list of models on that page). Other model pages (sequential, causal, session guarantees) not opened yet. Reopened 2026-11-12; page and footer confirmed."
+    notes: "NO-AUTHOR, NO-DATE on the page. Footer: Copyright Jepsen, LLC. Defines linearizability as every operation appearing to take effect at one instant between start and finish, in a real-time-respecting total order, typically per object; says it cannot be totally available or sticky available. Companion to jepsen-consistency-models (landing page; opened and confirmed to be an intro to models, phenomena, dependencies with no list of models on that page). Reopened 2026-11-12; page and footer confirmed. P1-076 (2026-12-12): whole page reread as raw HTML and reading notes written (references/notes/jepsen-linearizable.md). Sequential, causal, strong serializable, read your writes and monotonic reads pages are now registered as separate entries (jepsen-sequential, jepsen-causal, jepsen-strong-serializable, jepsen-read-your-writes, jepsen-monotonic-reads)."
 
   - id: etcd-docs-why
     title: "etcd versus other key-value stores"
@@ -2842,15 +2842,15 @@ sources:
     url: https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/
     doi: null
     published: "2010"
-    accessed: "2026-11-12"
-    verified_on: "2026-11-12"
+    accessed: "2026-12-12"
+    verified_on: "2026-12-12"
     license: all-rights-reserved
     usage: rewrite-only
     access: free
     units: [6]
     topics: [distributed-tracing, observability, sampling, spans]
     status: approved
-    notes: "Opened the Google Research publication page (abstract only; the page lists 'Google, Inc. (2010)' and no venue, so this is a technical report rather than a confirmed conference paper). No copyright or license text on the page. PDF link given on the page: research.google.com/archive/papers/dapper-2010-1.pdf (not opened). Origin of trace/span ideas behind OpenTelemetry. Full text not read. Reopened 2026-11-12; title, eight authors and 'Google, Inc. (2010)' confirmed. No license text on the page, so recorded as all-rights-reserved (conservative; usage stays rewrite-only)."
+    notes: "Opened the Google Research publication page (abstract only; the page lists 'Google, Inc. (2010)' and no venue, so this is a technical report rather than a confirmed conference paper). No copyright or license text on the page. PDF link given on the page: research.google.com/archive/papers/dapper-2010-1.pdf (opened 2026-12-12). Origin of trace/span ideas behind OpenTelemetry. Reopened 2026-11-12; title, eight authors and 'Google, Inc. (2010)' confirmed. No license text on the page, so recorded as all-rights-reserved (conservative; usage stays rewrite-only). P1-076 (2026-12-12) read in full: PDF at research.google.com/archive/papers/dapper-2010-1.pdf (the link on this publication page; 14 pages; pdftotext raw text). First page says 'Google Technical Report dapper-2010-1, April 2010', so it is a technical report, not a conference paper; published stays 2010. No copyright or license text in the PDF, so all-rights-reserved stands. Reading notes written (references/notes/dapper-2010.md). Gap B12c closed."
 
   - id: fowler-bluegreen-deployment
     title: "Blue Green Deployment"
@@ -3566,3 +3566,216 @@ sources:
     status: candidate
     verified_on: "2026-11-15"
     notes: "Gap B8 (P1-075). Page shows author Todd Palino (Technical Leader in Reliability Engineering) and the date June 12, 2015. The old URL engineering.linkedin.com/apache-kafka/burrow-kafka-consumer-monitoring-reinvented returns HTTP 404; the www.linkedin.com/blog/engineering/open-source/ path works. Footer 'LinkedIn (c) 2026' with the Copyright Policy link and no article license, so all-rights-reserved (no license stated). The article says the Burrow tool itself is Apache 2.0; the repository github.com/linkedin/Burrow (README opened 2026-11-15, Apache-2.0, description 'Kafka Consumer Lag Checking') is not registered separately. Operator write-up of why one lag number and fixed thresholds make poor alerts (lag follows a sawtooth because offsets are committed periodically, spikes are harmless, a dead consumer shows no lag, wildcard consumers give huge measurement counts) and the alternative: a central service reads the committed-offsets topic and judges each partition over a sliding window of 10 offset commits (about 10 minutes at LinkedIn) for 'is it committing, are offsets rising, is lag rising, is lag steady', rolled up to OK, warning (falling behind) and error (stopped or stalled). Sections read: all four. 2015 and Kafka 0.8.2 era: tool covers only Kafka-committed offsets; modern details in the repo wiki were not read."
+
+  # ---- P1-076: Unit 5 and 6 source gaps (opened 2026-12-12) ----
+
+  - id: zookeeper-docs-internals
+    title: "Internals (Apache ZooKeeper 3.10 documentation)"
+    authors: []
+    publisher: Apache Software Foundation
+    type: docs
+    tier: 2
+    url: https://zookeeper.apache.org/doc/current/miscellaneous/internals/
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: Apache-2.0
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [zookeeper, zab, atomic-broadcast, total-order-broadcast, leader-activation, epochs, zxid, quorum, consistency-guarantees, split-brain]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "ZooKeeper 3.10 (/current/ URL, will move)"
+    notes: "Gap B9b (P1-076): the official description of the protocol that the ZooKeeper paper calls Zab. Page title 'Internals | Zookeeper', site header 'Apache ZooKeeper 3.10.0'. NO-AUTHOR: project documentation. NO-DATE: no date on the page. License: the page itself shows no footer or license text; the apache/zookeeper repository, which holds the page source (zookeeper-website/.../miscellaneous/internals.mdx), has LICENSE.txt = Apache License 2.0 (opened 2026-12-12), but the zookeeper.apache.org home page footer says 'Copyright 2007-2026 The Apache Software Foundation. All rights reserved.' (ASF boilerplate), so the sources disagree; recorded as Apache-2.0 with usage rewrite-only to be conservative. Read whole page (raw HTML via curl, converted to text): atomic broadcast guarantees, zxid and epochs, leader activation, active messaging, why it works, comparison with Paxos, consistency guarantees (linearizable writes, sequentially consistent reads), quorums. The Zab paper itself (Junqueira, Reed, Serafini, DSN 2011) was NOT opened: the IEEE page returned no content and the only free copy found was on a course page (TLS failure and HTTP 503), so it is not registered; this page is the primary-source substitute. The old /current/zookeeperInternals.html address now returns 404 because /current/ moved to 3.10 and the docs were restructured. Notes: references/notes/zookeeper-docs-internals.md."
+
+  - id: riak-docs-causal-context
+    title: "Causal Context (Riak KV 2.2.3 documentation)"
+    authors: []
+    publisher: Riak (docs.riak.com)
+    type: docs
+    tier: 2
+    url: https://docs.riak.com/riak/kv/2.2.3/learn/concepts/causal-context/
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: CC-BY-4.0
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [vector-clocks, dotted-version-vectors, causal-context, conflict-resolution, siblings, eventual-consistency, leaderless-replication]
+    status: candidate
+    verified_on: "2026-12-12"
+    version: "Riak KV 2.2.3 docs"
+    notes: "Gap B9a (P1-076): explanatory documentation for vector clocks from a database that used them. NO-AUTHOR: project documentation. NO-DATE: no date on the page. Page footer says 'This work is licensed under a Creative Commons Attribution 4.0 International Public License'; the docs source repo basho/basho_docs has LICENSE.md containing the CC BY 4.0 text (opened 2026-12-12), so the two agree. The page names no copyright holder. The /latest/ URL on the same site served this 2.2.3 page when checked. Whole page read (raw HTML via curl): conflicting values, vector clocks, siblings, dotted version vectors, usage, sibling explosion. It describes the purpose and cost of vector clocks but gives no comparison rules or example clock values; use dynamo-sosp07 section 4.4 for those. Riak 2.2.3 is old and the project's current maintenance was not checked; use for ideas only. Notes: references/notes/riak-docs-causal-context.md."
+
+  - id: jepsen-consistency-models-map
+    title: "Consistency Models (Jepsen)"
+    authors: []
+    publisher: Jepsen
+    type: docs
+    tier: 2
+    url: https://jepsen.io/consistency/models
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [3, 5]
+    topics: [consistency-models, hierarchy, availability, linearizability, serializability, history, real-time-order]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Footer 'Copyright (c) Jepsen, LLC.' with no license terms, so all-rights-reserved (no license stated). NO-AUTHOR: the page names no author. NO-DATE: no date on the page. Gap B9d (P1-076): the page that holds the models map text and the fundamentals; jepsen-consistency-models (/consistency) is only its landing page. Whole page read (raw HTML via curl): the implication hierarchy written out in text (strict serializable down to read uncommitted, and linearizable down to the session guarantees), availability classes (total, sticky, unavailable), and definitions of process, operation, history, concurrency and 'implies'. The clickable map image was not seen. Notes: references/notes/jepsen-consistency-models-map.md."
+
+  - id: jepsen-sequential
+    title: "Sequential Consistency (Jepsen consistency models)"
+    authors: []
+    publisher: Jepsen
+    type: docs
+    tier: 2
+    url: https://jepsen.io/consistency/models/sequential
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [sequential-consistency, total-order, program-order, availability]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Footer 'Copyright (c) Jepsen, LLC.' with no license terms, so all-rights-reserved (no license stated). NO-AUTHOR: the page names no author. NO-DATE: no date on the page. Gap B9d (P1-076). Whole page read (raw HTML via curl): total order consistent with each process's own order, may be stale, not totally or sticky available, when to prefer linearizability or causal. Notes: references/notes/jepsen-sequential.md."
+
+  - id: jepsen-causal
+    title: "Causal Consistency (Jepsen consistency models)"
+    authors: []
+    publisher: Jepsen
+    type: docs
+    tier: 2
+    url: https://jepsen.io/consistency/models/causal
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [causal-consistency, happens-before, sticky-availability, convergence]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Footer 'Copyright (c) Jepsen, LLC.' with no license terms, so all-rights-reserved (no license stated). NO-AUTHOR: the page names no author. NO-DATE: no date on the page. Gap B9d (P1-076). Whole page read (raw HTML via curl): causally related operations ordered the same everywhere, chat example, sticky available, relation to real-time causal, formal definition via happens-before. Notes: references/notes/jepsen-causal.md."
+
+  - id: jepsen-strong-serializable
+    title: "Strong Serializability (Jepsen consistency models)"
+    authors: []
+    publisher: Jepsen
+    type: docs
+    tier: 2
+    url: https://jepsen.io/consistency/models/strong-serializable
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [3, 5]
+    topics: [strict-serializability, serializability, linearizability, real-time-order, external-consistency]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Footer 'Copyright (c) Jepsen, LLC.' with no license terms, so all-rights-reserved (no license stated). NO-AUTHOR: the page names no author. NO-DATE: no date on the page. Gap B9d (P1-076). The address /consistency/models/strict-serializable redirects here. Whole page read (raw HTML via curl): serializability plus real-time order, transactional and multi-object, not totally or sticky available, implies both serializable and linearizable. Does not mention Spanner. Notes: references/notes/jepsen-strong-serializable.md."
+
+  - id: jepsen-read-your-writes
+    title: "Read Your Writes (Jepsen consistency models)"
+    authors: []
+    publisher: Jepsen
+    type: docs
+    tier: 2
+    url: https://jepsen.io/consistency/models/read-your-writes
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [read-your-writes, session-guarantees, sticky-availability]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Footer 'Copyright (c) Jepsen, LLC.' with no license terms, so all-rights-reserved (no license stated). NO-AUTHOR: the page names no author. NO-DATE: no date on the page. Gap B9d (P1-076). Whole page read (raw HTML via curl); about one paragraph: a process sees its own earlier writes, nothing about other processes, sticky available. Notes: references/notes/jepsen-read-your-writes.md."
+
+  - id: jepsen-monotonic-reads
+    title: "Monotonic Reads (Jepsen consistency models)"
+    authors: []
+    publisher: Jepsen
+    type: docs
+    tier: 2
+    url: https://jepsen.io/consistency/models/monotonic-reads
+    doi: null
+    published: null
+    accessed: "2026-12-12"
+    license: all-rights-reserved
+    usage: rewrite-only
+    access: free
+    units: [5]
+    topics: [monotonic-reads, session-guarantees, availability]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Footer 'Copyright (c) Jepsen, LLC.' with no license terms, so all-rights-reserved (no license stated). NO-AUTHOR: the page names no author. NO-DATE: no date on the page. Gap B9d (P1-076). Whole page read (raw HTML via curl); about one paragraph: reads by one process never go back to an earlier state, can be totally available. Notes: references/notes/jepsen-monotonic-reads.md."
+
+  - id: sre-workbook-alerting-on-slos-ch5
+    title: "The Site Reliability Workbook, Chapter 5: Alerting on SLOs"
+    authors: [Steven Thurgood]
+    publisher: Google / O'Reilly Media
+    type: book
+    tier: 1
+    url: https://sre.google/workbook/alerting-on-slos/
+    doi: null
+    published: "2018"
+    accessed: "2026-12-12"
+    license: CC-BY-NC-ND-4.0
+    usage: rewrite-only
+    access: free
+    units: [6]
+    topics: [slo, alerting, burn-rate, error-budget, multiwindow-alerts, paging, low-traffic-services]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap B12a (P1-076). Chapter-level entry for the SRE Workbook. Page: 'By Steven Thurgood with Jess Frame, Anthony Lenton, Carmela Quinito, Anton Tolchanov, and Nejc Trdin'; footer 'Copyright 2018 Google, Inc. Published by O'Reilly Media, Inc. Licensed under CC BY-NC-ND 4.0' (NoDerivatives: rewrite and link only). Year is the page copyright year, same convention as the other chapter entries. Whole chapter read (raw HTML via curl, converted to text): six alerting approaches from a naive threshold to multiwindow multi-burn-rate, low-traffic services, extreme availability goals, alerting at scale. It is the free primary source for burn-rate alerts; it assumes SLO and error-budget knowledge and uses Prometheus syntax, so a beginner needs the sre-book-slo-ch4 and sre-workbook-implementing-slos groundwork first. No gentler free explainer was registered (gap: a vendor or community explainer of burn rates is not needed while this chapter is usable). Trigger hint: when threshold alerts page you for blips or miss slow budget burns. Notes: references/notes/sre-workbook-alerting-on-slos-ch5.md."
+
+  - id: sre-book-release-engineering-ch8
+    title: "Site Reliability Engineering, Chapter 8: Release Engineering"
+    authors: [Dinah McNutt]
+    publisher: Google / O'Reilly Media
+    type: book
+    tier: 1
+    url: https://sre.google/sre-book/release-engineering/
+    doi: null
+    published: "2017"
+    accessed: "2026-12-12"
+    license: CC-BY-NC-ND-4.0
+    usage: rewrite-only
+    access: free
+    units: [6]
+    topics: [release-engineering, hermetic-builds, continuous-deployment, progressive-rollout, canary, configuration-management, rollback]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap B12b (P1-076). Chapter-level entry for google-sre-book. Page: 'Written by Dinah McNutt, Edited by Betsy Beyer and Tim Harvey'; footer 'Copyright 2017 Google, Inc. Published by O'Reilly Media, Inc. Licensed under CC BY-NC-ND 4.0'. Year is the page copyright year. Whole chapter read (raw HTML via curl, converted to text): principles (self-service, high velocity, hermetic builds, policy enforcement), build, branch and cherry-pick, test, package and label, Rapid and Sisyphus rollouts matched to risk, four ways to manage configuration. Google-internal tooling; only the principles carry over. Notes: references/notes/sre-book-release-engineering-ch8.md."
+
+  - id: sre-book-effective-troubleshooting-ch12
+    title: "Site Reliability Engineering, Chapter 12: Effective Troubleshooting"
+    authors: [Chris Jones]
+    publisher: Google / O'Reilly Media
+    type: book
+    tier: 1
+    url: https://sre.google/sre-book/effective-troubleshooting/
+    doi: null
+    published: "2017"
+    accessed: "2026-12-12"
+    license: CC-BY-NC-ND-4.0
+    usage: rewrite-only
+    access: free
+    units: [6]
+    topics: [troubleshooting, distributed-tracing, logging, request-id, observability, case-study]
+    status: candidate
+    verified_on: "2026-12-12"
+    notes: "Gap B12b (P1-076): the SRE book has no tracing chapter (table of contents checked); this chapter is the one place that shows tracing in use. Page: 'Written by Chris Jones'; no editor shown; footer 'Copyright 2017 Google, Inc. Published by O'Reilly Media, Inc. Licensed under CC BY-NC-ND 4.0'. Read in full: Examine (metrics, logs, exposed state, a mention of Dapper), the App Engine latency case study that uses Dapper, Making Troubleshooting Easier (unique request id across RPCs) and the Conclusion; the troubleshooting-loop sections at the start were skimmed only. Tracing gets a few sentences and one case study, so use dapper-2010 for how tracing works. Notes: references/notes/sre-book-effective-troubleshooting-ch12.md."
